@@ -1,0 +1,53 @@
+{
+  "gate_2_status": "PASS",
+  "seed": 42,
+  "splits": {
+    "train_id": 12000,
+    "val_id": 2400,
+    "test_id": 3600,
+    "test_lexical_shift": 3600,
+    "test_near_ood": 900,
+    "test_far_ood": 1000
+  },
+  "domains": {
+    "count": 10,
+    "id_per_domain": 12,
+    "near_ood_per_domain": 3,
+    "balanced": true
+  },
+  "leakage": {
+    "post_resolution_max_overlap": 0,
+    "upstream_raw_cross_split_unique": 38,
+    "upstream_cross_intent_collisions": 2,
+    "eval_rows_swapped_with_unique_train": 51
+  },
+  "centroid_cos_sim": {
+    "model": "sentence-transformers/all-MiniLM-L6-v2",
+    "id_mean": 0.6949,
+    "id_std": 0.1336,
+    "near_ood_mean": 0.5187,
+    "near_ood_std": 0.1284,
+    "far_ood_mean": 0.3369,
+    "far_ood_std": 0.1168,
+    "mwu_p": 3.383e-153,
+    "welch_t": 32.1503,
+    "welch_p": 2.182e-180
+  },
+  "lexical_shift": {
+    "mean_cos": 0.932,
+    "std_cos": 0.0396,
+    "min_cos": 0.8511,
+    "pct_ge_085": 100.0,
+    "raw_mod_rate": 1.0,
+    "norm_mod_rate": 0.9919,
+    "audit_csv_rows": 50
+  },
+  "sha256": {
+    "train_id.jsonl": "d3c964139afbd914bb6b0344cb1a70b502a1363e29f546203fa1758347975f9d",
+    "val_id.jsonl": "00180b69e3932ced9f1c445dd73c8e0ce22abada1cd07718fe17fb6b1c7def84",
+    "test_id.jsonl": "117808ddd528c624a267f6a48d559babc8b99c213a0e67d654728a04975749a6",
+    "test_lexical_shift.jsonl": "5c428d85626b342c3bc45f501c81cd9b9c5e3d2aea9886ea3fe44ae1be327b36",
+    "test_near_ood.jsonl": "4913e79b3a1201cbf942b8dcf135572bb84dc1287a4fc29d91c7fb978a26a1b9",
+    "test_far_ood.jsonl": "9cf3b3d1baf0ab8c68fe4f6458af9c03d80b566ba843586aeb9d16b99abed39f"
+  }
+}

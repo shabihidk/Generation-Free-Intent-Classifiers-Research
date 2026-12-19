@@ -1,1 +1,1 @@
-"""Package scaffold (Phase 1)."""
+"""Deterministic CLINC150-Shift dataset construction, lexical shift, and embedding utilities."""
