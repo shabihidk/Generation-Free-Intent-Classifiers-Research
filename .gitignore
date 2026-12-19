@@ -68,3 +68,9 @@ Desktop.ini
 tmp/
 temp/
 .tmp_lora_test/
+
+# Cross-tool skill mirror, verbose ML logs & local arXiv cache
+.claude/skills
+.arxiv-cache/
+logs/*
+!logs/.gitkeep

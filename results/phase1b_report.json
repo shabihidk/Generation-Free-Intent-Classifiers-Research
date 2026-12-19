@@ -1,0 +1,115 @@
+{
+  "gate": "Phase 1B \u2014 Curated Skills, Cross-Tool Mirror, Lean MCPs & Token-Efficiency Gate",
+  "timestamp_utc": "2026-12-19T18:04:23.369881+00:00",
+  "overall_passed": true,
+  "skills_and_mirror": {
+    "passed": true,
+    "skill_count": 10,
+    "mirror_resolves_to_agents": true,
+    "skills": {
+      "ccp-claim-evidence-audit": {
+        "kind": "custom",
+        "frontmatter_name": "ccp-claim-evidence-audit",
+        "has_description": true,
+        "skill_md_lines": 68,
+        "claude_mirror_readable": true
+      },
+      "literature-review": {
+        "kind": "third-party",
+        "frontmatter_name": "literature-review",
+        "has_description": true,
+        "skill_md_lines": 229,
+        "claude_mirror_readable": true
+      },
+      "peer-review": {
+        "kind": "third-party",
+        "frontmatter_name": "peer-review",
+        "has_description": true,
+        "skill_md_lines": 317,
+        "claude_mirror_readable": true
+      },
+      "peft": {
+        "kind": "third-party",
+        "frontmatter_name": "peft-fine-tuning",
+        "has_description": true,
+        "skill_md_lines": 431,
+        "claude_mirror_readable": true
+      },
+      "phase-handoff": {
+        "kind": "custom",
+        "frontmatter_name": "phase-handoff",
+        "has_description": true,
+        "skill_md_lines": 56,
+        "claude_mirror_readable": true
+      },
+      "scientific-slides": {
+        "kind": "third-party",
+        "frontmatter_name": "scientific-slides",
+        "has_description": true,
+        "skill_md_lines": 387,
+        "claude_mirror_readable": true
+      },
+      "scientific-visualization": {
+        "kind": "third-party",
+        "frontmatter_name": "scientific-visualization",
+        "has_description": true,
+        "skill_md_lines": 307,
+        "claude_mirror_readable": true
+      },
+      "scientific-writing": {
+        "kind": "third-party",
+        "frontmatter_name": "scientific-writing",
+        "has_description": true,
+        "skill_md_lines": 381,
+        "claude_mirror_readable": true
+      },
+      "systematic-debugging": {
+        "kind": "third-party",
+        "frontmatter_name": "systematic-debugging",
+        "has_description": true,
+        "skill_md_lines": 283,
+        "claude_mirror_readable": true
+      },
+      "verification-before-completion": {
+        "kind": "third-party",
+        "frontmatter_name": "verification-before-completion",
+        "has_description": true,
+        "skill_md_lines": 120,
+        "claude_mirror_readable": true
+      }
+    },
+    "errors": []
+  },
+  "mcp_configs": {
+    "passed": true,
+    "configs": {
+      "antigravity": {
+        "path": ".agents\\mcp_config.json",
+        "servers": [
+          "arxiv",
+          "context7",
+          "huggingface"
+        ]
+      },
+      "claude_code": {
+        "path": ".mcp.json",
+        "servers": [
+          "arxiv",
+          "context7",
+          "huggingface"
+        ]
+      }
+    },
+    "errors": []
+  },
+  "uvx": {
+    "available": true,
+    "path": "C:\\Users\\MVPSh\\AppData\\Local\\Microsoft\\WinGet\\Packages\\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe\\uvx.EXE",
+    "version": "uvx 0.13.15 (4beab0863 2026-12-12 x86_64-pc-windows-msvc)",
+    "install_hint": null
+  },
+  "docs_and_hygiene": {
+    "passed": true,
+    "errors": []
+  }
+}

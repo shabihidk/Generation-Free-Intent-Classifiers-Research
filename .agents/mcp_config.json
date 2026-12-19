@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "context7": {
+      "serverUrl": "https://mcp.context7.com/mcp"
+    },
+    "arxiv": {
+      "command": "uvx",
+      "args": [
+        "arxiv-mcp-server",
+        "--storage-path",
+        "./.arxiv-cache"
+      ]
+    },
+    "huggingface": {
+      "serverUrl": "https://huggingface.co/mcp?login&bouquet=files"
+    }
+  }
+}

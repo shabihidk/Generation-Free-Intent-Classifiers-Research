@@ -36,7 +36,8 @@ Mirrors `.agents/rules/ccp-research-workflow.md`:
 
 | Phase | Scope & Deliverable | Status | Owner | Last Verified Gate | Commit Hash |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Phase 1** | Workspace Bootstrap, Shared `AI-Notes.md`, Hardware/LoRA Smoke Test, Errata Audit, Verified BibTeX & CLO 1 Matrix, Locked `PROTOCOL.md` | `COMPLETE (Human Approved)` | Shabih + AI | `scripts/gate_1.py` (`PASS — EXIT 0`, 2026-12-19) | `Initial main commit (Phase 1)` |
+| **Phase 1** | Workspace Bootstrap, Shared `AI-Notes.md`, Hardware/LoRA Smoke Test, Errata Audit, Verified BibTeX & CLO 1 Matrix, Locked `PROTOCOL.md` | `COMPLETE (Pushed)` | Shabih + AI | `scripts/gate_1.py` (`PASS — EXIT 0`, 2026-12-19) | `32a3e1e` |
+| **Phase 1B** | Curated 10-Skill Stack (8 Third-Party + 2 Custom), Cross-Tool `.claude/skills` Mirror, Lean 3-Server MCPs & Token-Efficiency Protocol | `COMPLETE (Human Approved)` | Shabih + AI | `scripts/gate_1b.py` (`PASS — EXIT 0`, 2026-12-19) | `Phase 1B main commit` |
 | **Phase 2** | Deterministic `CLINC150-Shift` Builder (120 ID / 30 Near-OOD / 1,000 Far-OOD / 3,600 Lexical-Shift) + Zero-Leakage Integrity Audit | `PENDING` | Shared | `scripts/gate_2.py` | `TBD` |
 | **Phase 3** | Model Training & LoRA Fine-Tuning Across All 4 Arms (`configs/experiment.yaml`) + Compressed Logit/Prediction Export (`.npz`) | `PENDING` | Shared | `scripts/gate_3.py` | `TBD` |
 | **Phase 4** | Calibration, Post-Hoc Temperature Scaling (`T*`), Scoring Ablations (MSP/Entropy/Energy), Selective Risk-Coverage & Latency Benchmarking | `PENDING` | Shared | `scripts/gate_4.py` | `TBD` |
@@ -111,5 +112,56 @@ Full details logged in `docs/errata_log.md`:
 
 ## 7. Next Action for Teammate / Next Agent Session
 
-1. **Phase 1 Complete & Human Approved**: `scripts/gate_1.py` passed (`EXIT 0`) with `20/20` live-verified BibTeX citations, `0.592 GiB` `ModernBERT-base` peak VRAM, `1.859 GiB` `Qwen3.5-0.8B` native `bf16_lora` peak VRAM (no 4-bit quantization loss required), and `0.000e+00` cross-process LoRA save->reload logit parity.
-2. **Phase 2 (Next Active Phase)**: Build deterministic `src/data/clinc150_shift.py` and `scripts/gate_2.py` verifying exact sample counts (`12,000` ID-Train, `2,400` ID-Val, `3,600` ID-Test, `3,600` Lexical-ID-Test, `900` Near-OOD-Test, `1,000` Far-OOD-Test) and zero train/val/OOD leakage.
+1. **Phase 1 (`32a3e1e`) & Phase 1B Complete (Human Approved)**: `scripts/gate_1b.py` passed (`EXIT 0`). Teammate Hamza runs `python scripts/sync_skills.py` once after `git pull` if using Claude Code.
+2. **Phase 2 (Next Active Phase — Start in a Fresh Session)**: Per MCP Toggle Table, disable `arxiv` and keep `context7` + `huggingface` enabled. Build deterministic `src/data/clinc150_shift.py` and `scripts/gate_2.py` verifying exact sample counts (`12,000` ID-Train, `2,400` ID-Val, `3,600` ID-Test, `3,600` Lexical-ID-Test, `900` Near-OOD-Test, `1,000` Far-OOD-Test) and zero train/val/OOD leakage.
+
+---
+
+## Shared Skills, MCPs & Token-Efficiency Protocol (Antigravity + Claude Code)
+
+### 1. Approved 10-Skill Stack (Single Source of Truth: `.agents/skills/`)
+Only these **10 curated skills** (8 third-party + 2 custom) are permitted in `.agents/skills/` (no bloated 100+ skill packs):
+
+| # | Skill Folder | Origin / Commit | Active Phases | Purpose |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | `literature-review` | `K-Dense-AI/scientific-agent-skills@157fc7b` | Phases 1, 6 | Systematic literature synthesis & verified bibliography support |
+| 2 | `peft` | `Orchestra-Research/AI-Research-SKILLs@773a529` | Phase 3 | LoRA/QLoRA fine-tuning best practices & hybrid-model debugging |
+| 3 | `systematic-debugging` | `obra/superpowers@522986d` | Phases 2–5 | Root-cause-first debugging before patching code/training bugs |
+| 4 | `verification-before-completion` | `obra/superpowers@522986d` | Phases 1–7 | Mandatory fresh command evidence before claiming pass/complete |
+| 5 | `scientific-visualization` | `K-Dense-AI/scientific-agent-skills@157fc7b` | Phase 5 | Publication-grade, colorblind-safe vector plots with units |
+| 6 | `scientific-writing` | `K-Dense-AI/scientific-agent-skills@157fc7b` | Phase 6 | Evidence-bounded academic prose & LaTeX reporting hygiene |
+| 7 | `peer-review` | `K-Dense-AI/scientific-agent-skills@157fc7b` | Phases 6–7 | Structured claim-evidence critique aligned with Rubrics C & D |
+| 8 | `scientific-slides` | `K-Dense-AI/scientific-agent-skills@157fc7b` | Phase 7 | High-contrast 10–12 min defense deck & visual hierarchy |
+| 9 | `ccp-claim-evidence-audit` | Project-local custom (`<120` lines) | Phases 4–7 | Enforces Note-2/Note-3 IEEE `12pt` double-spaced PDF, zero hand-typed metrics, Rubrics A2/B2 |
+| 10 | `phase-handoff` | Project-local custom (`<120` lines) | End of every phase | Standardizes gate check, `AI-Notes.md` + `docs/ai_disclosure_log.md` sync, git hygiene & human stop |
+
+- **One-Command Teammate Setup for Claude Code**: After `git clone` or `git pull`, run:
+  ```bash
+  python scripts/sync_skills.py
+  ```
+  This creates a Windows directory junction (`mklink /J`) or POSIX relative symlink (`.claude/skills -> ../.agents/skills`) so Antigravity and Claude Code share identical skills (`.claude/skills` is gitignored).
+
+### 2. Lean Cross-Tool MCP Architecture (3 Core + 1 Optional)
+Configured identically (with tool-specific JSON schemas, zero hardcoded secrets) in `.agents/mcp_config.json` (Antigravity) and `.mcp.json` (Claude Code `--scope project`):
+- **`context7`** (HTTP: `https://mcp.context7.com/mcp`; stdio fallback: `npx -y @upstash/context7-mcp`): Version-aware docs for `transformers`, `peft`, `bitsandbytes`, and `torch`.
+- **`arxiv`** (Local stdio: `uvx arxiv-mcp-server --storage-path ./.arxiv-cache`): Bounded abstract snippets, verified BibTeX, and LaTeX section reading (`.arxiv-cache/` is gitignored).
+- **`huggingface`** (HTTP: `https://huggingface.co/mcp?login&bouquet=files`): Read-only Hub search, model/dataset files, papers, and docs.
+- **Optional 4th MCP — `serena` (Phases 3–4 only; NOT enabled by default)**:
+  `uvx --from serena-agent serena start-mcp-server --project-from-cwd` (LSP symbol navigation once `src/` grows).
+- **Antigravity Setup Note**: After trusting this workspace, run `/mcp` in Antigravity to verify `.agents/mcp_config.json` loaded. If your Antigravity build only reads global `~/.gemini/config/mcp_config.json`, copy the 3 server entries from `.agents/mcp_config.json` into `~/.gemini/config/mcp_config.json`.
+- **Native CLI Rule**: Do NOT install GitHub MCP or filesystem MCP; use native `git` CLI and built-in workspace tools.
+
+### 3. Phase-Based MCP Toggle Table (Avoid Idle Schema Token Overhead)
+
+| Active Phase(s) | `arxiv` | `huggingface` | `context7` | Optional `serena` | Rationale |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **Phases 1 & 6** (Literature & Manuscript) | **ON** | **ON** | ON when checking APIs | OFF | Citation/paper lookup & dataset/model card verification |
+| **Phases 2–4** (Data, Training & Eval) | **OFF** | **ON** | **ON** | Optional ON (Phases 3–4) | Live HF/PyTorch/PEFT API docs; no paper search overhead |
+| **Phases 5 & 7** (Plots & Defense Slides) | **OFF** | **OFF** | OFF (unless plotting API check) | OFF | Plots & slides read strictly from local `results/master_metrics.json` |
+
+### 4. Five Mandatory Token-Efficiency Rules (Zero Quality Loss)
+1. **Fresh Session Per Phase**: Start a new chat session for each phase; read ONLY `AI-Notes.md`, `docs/PROTOCOL.md`, and the target phase's files.
+2. **No Verbose ML Stdout**: Always run training/eval commands with `TQDM_DISABLE=1` and `HF_HUB_DISABLE_PROGRESS_BARS=1`. Redirect full logs to `logs/` and inspect only compact JSON summaries or the last 40 lines (`Get-Content -Tail 40` / `tail -n 40`) on failure.
+3. **Never Read Raw Data Into Context**: Inspect `data/*.jsonl`, large `.csv`, or `.npz` files exclusively through small Python scripts that emit `<2 KB` JSON summaries.
+4. **Targeted Edits Only**: Read specific line ranges or symbols rather than dumping whole files repeatedly.
+5. **No Lossy Prompt/Shell Compressors**: Do NOT install lossy output-compression hooks (`rtk`, `caveman`) that hide error lines and trigger extra re-read cycles.
