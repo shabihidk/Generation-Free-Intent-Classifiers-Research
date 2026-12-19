@@ -1,0 +1,70 @@
+# ============================================================================
+# Strict .gitignore — CS 493 CCP: Generation-Free Intent Calibration Under Shift
+# Tracks: src/, configs/, scripts/, docs/, AI-Notes.md, .agents/rules/,
+#         results/*.json, results/predictions/*.npz, results/figures/,
+#         paper/, presentation/, peer_review/
+# ============================================================================
+
+# Results directory policy: track only JSON summaries, compressed .npz predictions, and figures
+results/*
+!results/*.json
+!results/figures/
+!results/predictions/
+results/predictions/*
+!results/predictions/*.npz
+!results/predictions/.gitkeep
+
+# Python virtual environments & caches
+.venv/
+venv/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Heavy model weights, checkpoints & local dataset/HF caches (NEVER commit)
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.onnx
+checkpoints/
+huggingface_cache/
+hf_cache/
+wandb/
+
+# Secrets & local environment overrides
+.env
+.env.*
+*.pem
+*.key
+
+# LaTeX build intermediates (never commit build clutter inside paper/ or presentation/)
+*.aux
+*.log
+*.out
+*.bbl
+*.blg
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+*.toc
+*.lof
+*.lot
+*.nav
+*.snm
+*.vrb
+
+# OS / Editor / Temporary smoke-test artifacts
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*~
+tmp/
+temp/
+.tmp_lora_test/

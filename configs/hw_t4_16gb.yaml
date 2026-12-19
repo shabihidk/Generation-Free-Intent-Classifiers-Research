@@ -1,0 +1,48 @@
+# ============================================================================
+# Hardware Profile 2: Portable Cloud Single-GPU (Colab / Kaggle T4 16 GB VRAM)
+# Target Device: NVIDIA Tesla T4 (16384 MiB, Linux, Turing CC 7.5)
+# Identical effective_batch_size, LR, and LoRA r/alpha as hw_local_6gb.yaml.
+# ============================================================================
+
+profile_name: "hw_t4_16gb"
+target_vram_gb: 16.0
+peak_vram_ceiling_gb: 14.5
+
+compute:
+  device: "cuda"
+  precision: "auto"              # Auto-detects fp16 on Tesla T4 (CC 7.5) or bf16 on A100/L4
+  tf32_matmul: false             # Turing CC 7.5 uses FP16 Tensor Cores
+  gradient_checkpointing: false  # 16 GB easily fits 0.8B LoRA & ModernBERT-base without checkpointing overhead
+  use_4bit: false                # Full 16-bit base weights + 16-bit LoRA adapters unless explicitly overridden
+  bnb_4bit_quant_type: "nf4"
+  bnb_4bit_use_double_quant: true
+  bnb_4bit_compute_dtype: "auto"
+  attn_implementation: "sdpa"
+  empty_cache_between_steps: false
+  empty_cache_between_runs: true
+
+sequence_lengths:
+  classification_max_seq_len: 64   # Identical truncation boundary to hw_local_6gb.yaml
+  autoregressive_max_seq_len: 96   # Identical truncation boundary to hw_local_6gb.yaml
+
+batching:
+  effective_batch_size: 32         # Locked invariant matching configs/experiment.yaml and hw_local_6gb.yaml
+  modernbert_base:
+    train_micro_batch_size: 32
+    gradient_accumulation_steps: 1 # 32 x 1 = 32
+    eval_batch_size: 128
+  qwen35_0_8b:
+    train_micro_batch_size: 16
+    gradient_accumulation_steps: 2 # 16 x 2 = 32
+    eval_batch_size: 64
+
+dataloader:
+  num_workers: 2                   # Linux POSIX workers for fast Colab/Kaggle feeding
+  pin_memory: true
+
+latency_benchmark:
+  unified_single_gpu_latency_profiling: true  # Run all 4 arms on identical Linux T4 with Triton/FLA kernels enabled
+  batch_size: 1
+  warmup_iters: 30
+  timed_iters: 300
+  require_native_linear_attn_kernels_for_paper_claim: true

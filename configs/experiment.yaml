@@ -1,0 +1,159 @@
+# ============================================================================
+# Master Experiment Configuration — Locked Preregistered Protocol (Phase 1)
+# Project: When Do Generation-Free Language Models Become Overconfident?
+#          Evaluating Calibration Under Near-OOD Intent Shift
+# ============================================================================
+
+project:
+  title: "When Do Generation-Free Language Models Become Overconfident? Evaluating Calibration Under Near-OOD Intent Shift"
+  course: "GIKI FCSE CS 493 — Scientific Communication (Fall 2026 CCP)"
+  group: "Group 35"
+  authors:
+    - name: "Muhammad Shabih Ul Hassan Raja"
+      reg_no: "2023506"
+    - name: "Hamza Saeed Butt"
+      reg_no: "2023903"
+
+reproducibility:
+  all_seeds: [42, 1337, 2026]
+  active_seeds: [42, 1337, 2026]   # Toggle to [42] for single-seed pilot verification; [42, 1337, 2026] for final report
+  pilot_seeds: [42]
+  deterministic_cudnn: true
+  bootstrap_resamples: 1000
+  confidence_level: 0.95
+
+dataset:
+  name: "CLINC150-Shift"
+  hf_source: "clinc_oos"
+  hf_subset: "plus"
+  split_seed: 42
+  num_domains: 10
+  intents_per_domain_total: 15
+  id_intents_per_domain: 12
+  near_ood_intents_per_domain: 3
+  num_id_classes: 120
+  num_near_ood_classes: 30
+  expected_counts:
+    id_train: 12000          # 120 ID intents x 100 train utterances
+    id_val: 2400             # 120 ID intents x 20 val utterances (strictly ID-only for T* fitting)
+    id_test: 3600            # 120 ID intents x 30 test utterances
+    lexical_id_test: 3600    # Deterministic label-preserving surface shift over id_test
+    near_ood_test: 900       # 30 domain-matched held-out intents x 30 test utterances
+    near_ood_full_pool: 4500 # Optional sensitivity check across all 30 x 150 held-out utterances
+    far_ood_test: 1000       # Official CLINC150 test OOS split (train/val OOS strictly excluded)
+  hygiene:
+    exclude_oos_from_train_and_val: true
+    fit_temperature_on_split: "id_val"
+
+training_invariants:
+  # Mathematical invariants preserved identically across hw_local_6gb.yaml and hw_t4_16gb.yaml
+  effective_batch_size: 32
+  epochs: 5
+  optimizer: "adamw_torch"
+  weight_decay: 0.01
+  warmup_ratio: 0.06
+  lr_scheduler_type: "cosine"
+  max_grad_norm: 1.0
+  checkpoint_selection_metric: "id_val_nll"
+  lora:
+    r: 16
+    lora_alpha: 32
+    lora_dropout: 0.05
+    bias: "none"
+    target_modules: "all-linear"
+
+models:
+  arm1_discriminative_encoder:
+    id: "arm1_modernbert_base"
+    paradigm: "discriminative_encoder"
+    hf_model_id: "answerdotai/ModernBERT-base"
+    tuning_method: "full_finetune"
+    learning_rate: 5.0e-5
+    num_labels: 120
+    generation_free: true
+
+  arm2_genfree_fixed_head:
+    id: "arm2_qwen35_fixed_head"
+    paradigm: "generation_free_fixed_linear_head"
+    hf_model_id: "Qwen/Qwen3.5-0.8B"
+    tuning_method: "lora"
+    learning_rate: 2.0e-4
+    pooling: "last_non_pad_token"
+    num_labels: 120
+    modules_to_save: ["score"]
+    generation_free: true
+
+  arm3_genfree_typed_readout:
+    id: "arm3_qwen35_typed_readout"
+    paradigm: "generation_free_system_one_typed_readout"
+    hf_model_id: "Qwen/Qwen3.5-0.8B"
+    tuning_method: "lora"
+    learning_rate: 2.0e-4
+    readout_type: "single_pass_dedicated_label_anchors"
+    num_label_anchors: 120
+    enforce_single_token_anchors: true
+    thinking_mode: false
+    generation_free: true
+
+  arm4_matched_autoregressive:
+    id: "arm4_qwen35_autogen"
+    paradigm: "autoregressive_label_generation"
+    hf_model_id: "Qwen/Qwen3.5-0.8B"
+    tuning_method: "lora"
+    learning_rate: 2.0e-4
+    thinking_mode: false
+    decoding:
+      do_sample: false
+      num_beams: 1
+      max_new_tokens: 12
+    confidence_estimator: "length_normalized_sequence_probability"
+    track_schema_validity_rate: true
+    generation_free: false
+
+metrics:
+  closed_set_regimes: ["id_test", "lexical_id_test"]
+  closed_set_metrics:
+    - "accuracy"
+    - "macro_f1"
+    - "multiclass_nll"
+    - "multiclass_brier"
+    - "adaptive_ece_15bin"
+  open_set_shift_regimes:
+    - name: "id_plus_near_ood"
+      id_split: "id_test"
+      ood_split: "near_ood_test"
+    - name: "id_plus_far_ood"
+      id_split: "id_test"
+      ood_split: "far_ood_test"
+  open_set_metrics:
+    - "auroc_ood"
+    - "aupr_ood"
+    - "fpr_at_95tpr"
+    - "mean_msp_gap"
+    - "selective_binary_ece_15bin"
+    - "selective_binary_brier"
+    - "aurc"
+    - "e_aurc"
+    - "risk_at_80_coverage"
+    - "coverage_at_5_risk"
+  efficiency_metrics:
+    - "latency_bs1_p50_ms"
+    - "latency_bs1_p95_ms"
+    - "peak_inference_vram_mb"
+    - "peak_train_vram_mb"
+    - "trainable_params_count"
+
+ablations:
+  ablation1_posthoc_recalibration:
+    description: "Raw probabilities vs. post-hoc ID-Val Temperature Scaling (T*)"
+    variants: ["raw_T1", "id_val_temperature_scaled_Tstar"]
+  ablation2_scoring_rule:
+    description: "OOD & selective abstention scoring function sensitivity"
+    variants: ["msp", "negative_shannon_entropy", "negative_free_energy"]
+    note: "Free energy applies strictly to Arms 1-3 where full 120-class logit vectors are computed in one pass."
+  ablation3_matched_backbone_interface:
+    description: "Readout interface isolation on identical Qwen/Qwen3.5-0.8B backbone and LoRA budget"
+    arms_compared:
+      - "arm2_qwen35_fixed_head"
+      - "arm3_qwen35_typed_readout"
+      - "arm4_qwen35_autogen"

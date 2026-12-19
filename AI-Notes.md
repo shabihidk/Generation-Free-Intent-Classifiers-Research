@@ -1,0 +1,115 @@
+# AI-Notes: Shared Working Memory & Model Handoff
+
+> **READ FIRST (For Teammates & All AI Models):** This file is the single operational handoff memory for **Group 35** (`Muhammad Shabih Ul Hassan Raja [2023506]` & `Hamza Saeed Butt [2023903]`). Any human contributor or AI assistant (Antigravity, Claude, Codex, Cursor, Gemini, GPT) starting a session MUST read this file alongside `.agents/rules/ccp-research-workflow.md` and `docs/PROTOCOL.md` before running code or editing files, and MUST update this file + `docs/ai_disclosure_log.md` before finishing a phase.
+
+---
+
+## 1. Project Identity & Locked Research Question
+
+- **Course & Deliverable**: GIKI FCSE CS 493 — Scientific Communication (Fall 2026), Complex Computing Problem (CCP, 40% weight; Instructor: Dr. M. Omer Bin Saeed).
+- **Team (Group 35)**:
+  - Muhammad Shabih Ul Hassan Raja (Reg. No. `2023506`)
+  - Hamza Saeed Butt (Reg. No. `2023903`)
+- **Repository**: `https://github.com/shabihidk/Generation-Free-Intent-Classifiers-Research`
+- **Project Title**: *When Do Generation-Free Language Models Become Overconfident? Evaluating Calibration Under Near-OOD Intent Shift*
+- **Locked Core Research Question**:
+  How does predictive probability calibration (NLL, Brier score, Adaptive ECE) and selective abstention reliability (AUROC, FPR@95TPR, AURC, E-AURC) degrade across controlled distribution shifts—from In-Distribution (ID) to Lexical Shift, Domain-Matched Near-OOD, and Far-OOD—when comparing generation-free single-pass classifiers (fixed linear head and System-One typed token readout) against a backbone-matched autoregressive label generator (`Qwen/Qwen3.5-0.8B`) and a modern discriminative encoder (`answerdotai/ModernBERT-base`) under single-GPU latency and memory constraints?
+
+---
+
+## 2. Active Non-Negotiable Rules (Read Before Doing Anything)
+
+Mirrors `.agents/rules/ccp-research-workflow.md`:
+
+1. **Zero Hallucination & Zero Hand-Typed Metrics**: Every numeric value in `paper/main.tex` or `presentation/` MUST be auto-generated into `paper/generated/metrics_macros.tex` and `paper/generated/tables/*.tex` from `results/master_metrics.json`. Never type or estimate numbers manually.
+2. **Verified Citations Only**: Every entry in `docs/references.bib` MUST pass live HTTP 200 / API title+author verification via `scripts/gate_1.py` (or subsequent gate checks). Never guess arXiv IDs, URLs, or venues.
+3. **Strict IEEE CCP Contract (Note-2 & Note-3)**:
+   - **Note-2**: Deliver ONE combined PDF containing the main research body followed by Annexures (code excerpts, extended hyperparameter/per-domain tables, and the mandatory Rubric B4 AI Disclosure Appendix go in Annexures, NOT the main body).
+   - **Note-3**: Use the IEEE conference LaTeX template (`\documentclass[12pt,conference]{IEEEtran}`) with **`12pt` font** and **double spacing** (`\usepackage{setspace}` + `\doublespacing`).
+4. **Mandatory Phase Gates**: Never move from Phase `N` to Phase `N+1` until `python scripts/gate_N.py` exits with code `0` AND a human teammate approves the gate report.
+5. **Dual Handoff & Disclosure Sync**: Update BOTH `AI-Notes.md` and `docs/ai_disclosure_log.md` before closing any phase or pushing to GitHub.
+6. **No Silent Kernel/LoRA Failures**: Verify LoRA save->reload logit parity before training, and always log active precision (`bf16`/`fp16`/`4bit`) and linear-attention kernel state (`triton`/`flash-linear-attention`/`causal-conv1d` vs. PyTorch fallback) alongside latency benchmarks.
+
+---
+
+## 3. Current Phase Status & Checklist
+
+| Phase | Scope & Deliverable | Status | Owner | Last Verified Gate | Commit Hash |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Phase 1** | Workspace Bootstrap, Shared `AI-Notes.md`, Hardware/LoRA Smoke Test, Errata Audit, Verified BibTeX & CLO 1 Matrix, Locked `PROTOCOL.md` | `COMPLETE (Human Approved)` | Shabih + AI | `scripts/gate_1.py` (`PASS — EXIT 0`, 2026-12-19) | `Initial main commit (Phase 1)` |
+| **Phase 2** | Deterministic `CLINC150-Shift` Builder (120 ID / 30 Near-OOD / 1,000 Far-OOD / 3,600 Lexical-Shift) + Zero-Leakage Integrity Audit | `PENDING` | Shared | `scripts/gate_2.py` | `TBD` |
+| **Phase 3** | Model Training & LoRA Fine-Tuning Across All 4 Arms (`configs/experiment.yaml`) + Compressed Logit/Prediction Export (`.npz`) | `PENDING` | Shared | `scripts/gate_3.py` | `TBD` |
+| **Phase 4** | Calibration, Post-Hoc Temperature Scaling (`T*`), Scoring Ablations (MSP/Entropy/Energy), Selective Risk-Coverage & Latency Benchmarking | `PENDING` | Shared | `scripts/gate_4.py` | `TBD` |
+| **Phase 5** | Programmatic LaTeX Macro/Table Generation (`paper/generated/`) & Publication-Grade Vector Figures (`results/figures/` -> `paper/figures/`) | `PENDING` | Shared | `scripts/gate_5.py` | `TBD` |
+| **Phase 6** | IEEE `12pt` Double-Spaced Manuscript (`paper/main.tex` + Annexures + Rubric B4 AI Disclosure Appendix) & Claim–Evidence Audit | `PENDING` | Shared | `scripts/gate_6.py` | `TBD` |
+| **Phase 7** | 10–12 Min Defense Presentation (`presentation/`), Q&A Contingency Deck, and Rubric C/D Structured Peer-Review Templates (`peer_review/`) | `PENDING` | Shared | `scripts/gate_7.py` | `TBD` |
+
+---
+
+## 4. Locked Experimental Decisions & Rationale
+
+### 4.1 Four Model Arms (`configs/experiment.yaml`)
+1. **Arm 1 — Discriminative Encoder Baseline (`modernbert_base`)**: `answerdotai/ModernBERT-base` (~149M params) fine-tuned end-to-end with a 120-way linear classification head. Replaces deprecated/unofficial `ModernBERT-small` from early Assignment 1 notes.
+2. **Arm 2 — Generation-Free Fixed Classification Head (`qwen35_fixed_head`)**: `Qwen/Qwen3.5-0.8B` + LoRA + last-token pooled 120-way linear head (`AutoModelForSequenceClassification` / explicit linear projection, `bias=False` or standard head as locked in config), trained with standard cross-entropy over the 120 ID intents.
+3. **Arm 3 — Generation-Free Typed Single-Pass Readout / System-One Interface (`qwen35_typed_readout`)**: `Qwen/Qwen3.5-0.8B` + LoRA evaluated via a single forward pass at a structured decision prompt position, reading out logits restricted strictly to 120 dedicated single-token label anchors (`|\mathcal{Y}| = 120`), producing an exact categorical distribution in one pass with 100% schema validity and zero decoding steps.
+4. **Arm 4 — Matched Autoregressive Baseline (`qwen35_autogen`)**: Identical `Qwen/Qwen3.5-0.8B` backbone + matched LoRA rank/alpha/target modules in **non-thinking mode** (`enable_thinking=False`), generating the canonical intent label string autoregressively via greedy decoding (`do_sample=False`), extracting length-normalized sequence confidence and recording malformed/out-of-schema generation rates.
+
+*Rationale*: Comparing Arms 2, 3, and 4 on the exact same `Qwen/Qwen3.5-0.8B` pretrained backbone isolates the **inference and readout interface** (fixed linear projection vs. vocabulary-anchored System-One single-pass readout vs. multi-token autoregressive decoding) without confounding parameter count or pretraining corpus (directly addressing Gap B & CLO 1).
+
+### 4.2 Dataset Split Specification (`CLINC150-Shift`)
+Built deterministically from `clinc_oos` (`plus` / full 150-intent + 1,200 OOS benchmark, Larson et al., EMNLP-IJCNLP 2019):
+- **120 In-Distribution (ID) Intents**: Across all 10 domains (15 intents/domain), deterministically hold out 3 intents per domain as Near-OOD and keep 12 intents per domain as ID (`12 x 10 = 120` ID classes):
+  - `ID-Train`: `120 x 100 = 12,000` utterances.
+  - `ID-Val`: `120 x 20 = 2,400` utterances (strictly ID-only; used for early stopping and post-hoc Temperature Scaling `T*`—zero OOD leakage).
+  - `ID-Test`: `120 x 30 = 3,600` utterances.
+- **30 Domain-Matched Near-OOD Intents (`Near-OOD-Test`)**: All utterances from the `3 x 10 = 30` held-out intents belonging to the *same* 10 domains (primary evaluation on the test split: `30 x 30 = 900` test utterances, plus optional full-pool sensitivity check on all `30 x 150 = 4,500` held-out utterances, zero of which ever appear in training or validation).
+- **1,000 Official Far-OOD (`Far-OOD-Test`)**: Official `clinc_oos` test out-of-scope split (`1,000` utterances outside the 10 domains; the `100` train OOS and `100` val OOS utterances are **excluded** from training and validation to enforce strict unseen-OOD zero-leakage).
+- **3,600 Lexical-Shift ID (`Lexical-ID-Test`)**: Deterministic, label-preserving surface perturbations applied to the `3,600` `ID-Test` utterances (conversational disfluencies/fillers, casing/punctuation stripping, keyboard/ASR character noise, and contraction/synonym surface shifts) preserving intent semantics while shifting surface token statistics.
+
+### 4.3 Three Locked Ablations
+- **Ablation 1 (Post-Hoc Recalibration)**: Raw uncalibrated probabilities vs. ID-Validation Temperature Scaling (`T*` fitted strictly by minimizing NLL on `ID-Val`). Tests whether ID recalibration transfers or collapses under Lexical Shift and Near-OOD.
+- **Ablation 2 (Confidence / OOD Scoring Rule)**: Maximum Softmax Probability (`MSP`) vs. Negative Predictive Shannon Entropy (`-H(p)`) vs. Negative Free Energy Score (`-E(x; T)` across Arms 1–3 where full 120-logit vectors exist).
+- **Ablation 3 (Matched-Backbone Readout Interface)**: Fixed Linear Head (Arm 2) vs. System-One Typed Single-Pass Token Readout (Arm 3) vs. Autoregressive Label Generation (Arm 4) on identical `Qwen/Qwen3.5-0.8B` + LoRA budgets.
+
+### 4.4 Metric Split Across Regimes (Avoiding Mathematical Undefinedness)
+- **Closed-Set Multiclass Calibration** (`Multiclass NLL`, `Multiclass Brier`, `15-bin Equal-Mass Adaptive ECE`, `Top-1 Accuracy`, `Macro-F1`): Computed strictly on **`ID-Test`** and **`Lexical-ID-Test`**, where true labels $y \in \{1, \dots, 120\}$ exist (`Multiclass NLL` is mathematically undefined on OOD inputs with $y \notin \mathcal{Y}$).
+- **Open-Set Shift & Selective Abstention** (`AUROC`, `AUPR-OOD`, `FPR@95TPR`, `Mean MSP Gap`, `Selective Binary-Correctness ECE & Brier` where any OOD sample is treated as incorrect if accepted, `AURC`, `E-AURC`, `Risk@80%Coverage`, `Coverage@5%Risk`): Computed on mixed deployment pools **`ID-Test + Near-OOD-Test`** and **`ID-Test + Far-OOD-Test`**.
+
+---
+
+## 5. Hardware Profiles & Kernel Findings
+
+- **Primary Local Workstation (`configs/hw_local_6gb.yaml`)**:
+  - Detected GPU: `NVIDIA GeForce RTX 4050 Laptop GPU` (`6141 MiB` total VRAM, Ada Lovelace CC 8.9, native BF16 hardware support, Windows WDDM).
+  - Target ceiling: Peak PyTorch allocated/reserved VRAM `<= 5.5 GB` via gradient checkpointing, micro-batching (`4` for Qwen3.5, `16` for ModernBERT) + gradient accumulation to effective batch size `32`, `max_seq_len = 64` (covers 100% of CLINC150 utterances cleanly; Arm 4 prompt+label capped at `96`), and automatic 4-bit NF4 QLoRA fallback (`use_4bit: auto`) if BF16 exceeds `5.5 GB`.
+- **Portable Cloud Profile (`configs/hw_t4_16gb.yaml`)**:
+  - Target GPU: Colab / Kaggle `NVIDIA Tesla T4` (`16 GB` VRAM, Turing CC 7.5, FP16 native).
+  - Preserves identical effective batch size (`32`), learning rates, weight decay, epochs, and LoRA rank/alpha (`r=16, alpha=32`) for mathematical comparability, while allowing larger micro-batches and Linux Triton kernel execution.
+- **Phase 1 Measured Smoke-Test Telemetry (`scripts/gate_1.py` -> `results/env_report.json`)**:
+  - *Status*: `VERIFIED (gate_1.py PASS)` on `NVIDIA GeForce RTX 4050 Laptop GPU` (`6140.5 MiB` total VRAM, `bf16`, PyTorch `2.14.1+cu130`, transformers `5.27.1`, peft `0.22.0`).
+  - `ModernBERT-base` (8-sample fwd+bwd peak VRAM, `seq_len=64`): **`606.13 MiB` (`0.592 GiB`) allocated** / `624.0 MiB` (`0.609 GiB`) reserved (`<= 5.5 GiB` PASS).
+  - `Qwen3.5-0.8B` mode & 8-sample fwd+bwd+LoRA peak VRAM: **`bf16_lora`** (`fallback_to_4bit=False`), **`1903.57 MiB` (`1.859 GiB`) allocated** / `2094.0 MiB` (`2.045 GiB`) reserved (`<= 5.5 GiB` PASS).
+  - `Qwen3.5-0.8B` cross-process non-zero LoRA save->reload max abs logit diff: **`0.000e+00`** (tolerance `< 1e-04`, active LoRA delta `1.612e+01`; target modules: `['down_proj', 'gate_proj', 'in_proj_a', 'in_proj_b', 'in_proj_qkv', 'in_proj_z', 'k_proj', 'o_proj', 'out_proj', 'q_proj', 'up_proj', 'v_proj']`).
+  - Fast Linear-Attention Kernels (`triton` / `flash-linear-attention` / `causal-conv1d`): `triton=False, flash-linear-attention=False, causal-conv1d=False`.
+  - Recommended Latency Benchmark Target: **`hw_t4_16gb (Colab/Kaggle Linux T4 unified single-GPU latency profiling; local Windows uses PyTorch fallback for Qwen3.5 Gated DeltaNet)`**.
+
+---
+
+## 6. Known Errata & Pitfalls Already Caught
+
+Full details logged in `docs/errata_log.md`:
+1. **Larson et al. (2019) Table 2 Metric Conflation Fixed**: Group 35's earlier slide deck paired `96.9%` in-scope accuracy (`oos-train` Full BERT, whose actual OOS recall is `40.3%`) with `52.3%` OOS recall (`oos-threshold` Full BERT, whose actual in-scope accuracy is `96.2%`). Corrected across all project docs (`oos-train` `OOS+` BERT is `96.7%` ID / `59.2%` OOS recall).
+2. **`OOS+` Training Count Corrected**: In Larson et al. (2019), `Full` (`oos-train`) already contains `100` OOS training examples and `OOS+` contains `250` *total* OOS training examples (`+150` extra over `Full`, NOT `+250` extra over `Full`).
+3. **Assignment 1 Bibliography & Truncated URL Fixed**: Fixed citation bracket typos (`[[1]`, `10]`) and truncated Guo et al. (2017) URL (`.../v70/guo17a.ht` -> `https://proceedings.mlr.press/v70/guo17a.html`).
+4. **Unofficial `ModernBERT-small` Replaced**: Replaced non-canonical `ModernBERT-small` reference with the official `answerdotai/ModernBERT-base` (Warner et al., 2024, `arXiv:2412.13663`), which fits comfortably in `< 1.5 GB` VRAM.
+5. **Windows WDDM & `Qwen3.5-0.8B` Hybrid DeltaNet Kernel Pitfall**: `Qwen/Qwen3.5-0.8B` uses hybrid Gated DeltaNet + Gated Attention layers. On Windows without Linux `triton`/`flash-linear-attention`/`causal-conv1d`, `transformers` falls back to pure PyTorch recurrent/chunked execution—mathematically identical for logits/calibration, but slower for wall-clock latency. If local fast kernels are inactive, wall-clock latency comparisons in Phase 4 should either run on Linux T4 (`hw_t4_16gb.yaml` with `unified_latency_profile: true`) or explicitly report kernel fallback state.
+6. **Windows Store `python.exe` Stub & CUDA Wheel Pitfall**: On the local Windows machine, the Microsoft Store `WindowsApps\python.exe` alias throws OS error 1920, and default PyPI serves CPU-only `torch`; always use `.venv\Scripts\python.exe` and install CUDA PyTorch from `--index-url https://download.pytorch.org/whl/cu130` (`torch==2.14.1+cu130`).
+7. **`transformers 5.x` Hub Kernels (`use_kernels=False` on Windows)**: In `transformers==5.27.1`, `AutoModelForCausalLM.from_pretrained("Qwen/Qwen3.5-0.8B")` attempts by default to fetch remote Hub kernel `kernels-community/fla`. Pass `use_kernels=False` whenever `triton` / `fla` are absent so offline and Windows runs load cleanly in 1.2s without remote trust-check exceptions.
+8. **16 GB System RAM Windows Virtual Commit Isolation (`os error 1455`)**: Loading multiple large checkpoints sequentially inside a single Python process on 16 GB RAM Windows (with `safetensors` `pread` buffers + CUDA context commit charge) can hit `OSError 1455` (paging file commit limit). Always execute each GPU model arm / training seed in its own isolated Python subprocess (`subprocess.run([sys.executable, ...])`), which releases 100% of Windows commit charge and CUDA memory between runs.
+
+---
+
+## 7. Next Action for Teammate / Next Agent Session
+
+1. **Phase 1 Complete & Human Approved**: `scripts/gate_1.py` passed (`EXIT 0`) with `20/20` live-verified BibTeX citations, `0.592 GiB` `ModernBERT-base` peak VRAM, `1.859 GiB` `Qwen3.5-0.8B` native `bf16_lora` peak VRAM (no 4-bit quantization loss required), and `0.000e+00` cross-process LoRA save->reload logit parity.
+2. **Phase 2 (Next Active Phase)**: Build deterministic `src/data/clinc150_shift.py` and `scripts/gate_2.py` verifying exact sample counts (`12,000` ID-Train, `2,400` ID-Val, `3,600` ID-Test, `3,600` Lexical-ID-Test, `900` Near-OOD-Test, `1,000` Far-OOD-Test) and zero train/val/OOD leakage.

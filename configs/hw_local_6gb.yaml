@@ -1,0 +1,48 @@
+# ============================================================================
+# Hardware Profile 1: Primary Local Workstation (6 GB VRAM Ceiling)
+# Target Device: NVIDIA GeForce RTX 4050 Laptop GPU (6141 MiB, Windows/Linux)
+# Preserves mathematical parity (effective_batch_size = 32) via grad accumulation.
+# ============================================================================
+
+profile_name: "hw_local_6gb"
+target_vram_gb: 6.0
+peak_vram_ceiling_gb: 5.5
+
+compute:
+  device: "cuda"
+  precision: "auto"              # Auto-detects bf16 on Ada/Ampere+ (RTX 4050 CC 8.9 -> bf16), else fp16
+  tf32_matmul: true
+  gradient_checkpointing: true
+  use_4bit: "auto"               # Attempts native BF16/FP16 LoRA first; falls back to 4-bit NF4 QLoRA if peak VRAM > 5.5 GB
+  bnb_4bit_quant_type: "nf4"
+  bnb_4bit_use_double_quant: true
+  bnb_4bit_compute_dtype: "auto" # Matches bf16/fp16 auto-detection
+  attn_implementation: "sdpa"
+  empty_cache_between_steps: false
+  empty_cache_between_runs: true
+
+sequence_lengths:
+  classification_max_seq_len: 64   # Covers 100% of CLINC150 utterances cleanly without padding waste
+  autoregressive_max_seq_len: 96   # Covers structured prompt + utterance + target intent string
+
+batching:
+  effective_batch_size: 32         # Locked invariant matching configs/experiment.yaml and hw_t4_16gb.yaml
+  modernbert_base:
+    train_micro_batch_size: 16
+    gradient_accumulation_steps: 2 # 16 x 2 = 32
+    eval_batch_size: 64
+  qwen35_0_8b:
+    train_micro_batch_size: 4
+    gradient_accumulation_steps: 8 # 4 x 8 = 32
+    eval_batch_size: 16
+
+dataloader:
+  num_workers: 0                   # Safe deterministic default on Windows multiprocessing
+  pin_memory: true
+
+latency_benchmark:
+  batch_size: 1
+  warmup_iters: 20
+  timed_iters: 200
+  require_native_linear_attn_kernels_for_paper_claim: true
+  fallback_policy: "defer_final_wallclock_table_to_t4_if_windows_triton_absent"

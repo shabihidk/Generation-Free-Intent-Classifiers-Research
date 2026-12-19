@@ -1,0 +1,363 @@
+{
+  "gate": "Phase 1 \u2014 Workspace, Literature, Hardware & LoRA Parity Gate",
+  "overall_passed": true,
+  "elapsed_seconds": 151.83,
+  "environment": {
+    "passed": true,
+    "timestamp_utc": "2026-12-19T17:46:26.877593+00:00",
+    "os": {
+      "system": "Windows",
+      "release": "11",
+      "version": "10.0.26300",
+      "machine": "AMD64"
+    },
+    "python": {
+      "version": "3.12.11",
+      "executable": "C:\\Users\\MVPSh\\OneDrive\\Desktop\\SCI COM work\\.venv\\Scripts\\python.exe"
+    },
+    "gpu": {
+      "cuda_available": true,
+      "device_name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "compute_capability": "8.9",
+      "total_vram_mb": 6140.5,
+      "total_vram_gb": 5.997,
+      "initial_free_vram_mb": 5080.0,
+      "initial_free_vram_gb": 4.961,
+      "bf16_supported": true
+    },
+    "packages": {
+      "torch": "2.14.1+cu130",
+      "cuda_runtime": "13.0",
+      "transformers": "5.27.1",
+      "peft": "0.22.0",
+      "bitsandbytes": "0.51.0",
+      "datasets": "5.2.0",
+      "accelerate": "1.16.0",
+      "safetensors": "0.8.0",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.10.0"
+    },
+    "kernels": {
+      "triton": {
+        "installed": false,
+        "active": false,
+        "version": null,
+        "detail": "Module not installed"
+      },
+      "flash_linear_attention": {
+        "installed": false,
+        "active": false,
+        "version": null,
+        "detail": "Module not installed"
+      },
+      "causal_conv1d": {
+        "installed": false,
+        "active": false,
+        "version": null,
+        "detail": "Module not installed"
+      }
+    },
+    "native_linear_attn_kernels_active": false,
+    "recommended_latency_profile": "hw_t4_16gb (Colab/Kaggle Linux T4 unified single-GPU latency profiling; local Windows uses PyTorch fallback for Qwen3.5 Gated DeltaNet)"
+  },
+  "workspace_completeness": {
+    "passed": true,
+    "missing_dirs": [],
+    "missing_or_empty_files": [],
+    "invariant_errors": []
+  },
+  "literature_audit": {
+    "passed": true,
+    "bibtex_count": 20,
+    "matrix_row_count": 20,
+    "columns_valid": true,
+    "missing_in_bib": [],
+    "missing_in_matrix": [],
+    "empty_cells": [],
+    "unverified_keys": [],
+    "entries": [
+      {
+        "citation_key": "typesafe2026jev",
+        "url": "https://typesafe.ai/blog/introducing-system-one-models-and-jev",
+        "eprint": null,
+        "http_status": 200,
+        "title_matched": true,
+        "author_matched": true,
+        "status": "VERIFIED",
+        "note": "Live HTML title/author token verified"
+      },
+      {
+        "citation_key": "kasa2025generative",
+        "url": "https://aclanthology.org/2025.emnlp-main.486/",
+        "eprint": null,
+        "http_status": 200,
+        "title_matched": true,
+        "author_matched": true,
+        "status": "VERIFIED",
+        "note": "Live HTML title/author token verified"
+      },
+      {
+        "citation_key": "larson2019clinc150",
+        "url": "https://aclanthology.org/D19-1131/",
+        "eprint": null,
+        "http_status": 200,
+        "title_matched": true,
+        "author_matched": true,
+        "status": "VERIFIED",
+        "note": "Live HTML title/author token verified"
+      },
+      {
+        "citation_key": "sali2025navigating",
+        "url": "https://aclanthology.org/2025.findings-emnlp.791/",
+        "eprint": null,
+        "http_status": 200,
+        "title_matched": true,
+        "author_matched": true,
+        "status": "VERIFIED",
+        "note": "Live HTML title/author token verified"
+      },
+      {
+        "citation_key": "guo2017calibration",
+        "url": "https://proceedings.mlr.press/v70/guo17a.html",
+        "eprint": null,
+        "http_status": 200,
+        "title_matched": true,
+        "author_matched": true,
+        "status": "VERIFIED",
+        "note": "Live HTML title/author token verified"
+      },
+      {
+        "citation_key": "ovadia2019uncertainty",
+        "url": "https://arxiv.org/abs/1906.02530",
+        "eprint": "1906.02530",
+        "http_status": 200,
+        "title_matched": true,
+        "author_matched": true,
+        "status": "VERIFIED",
+        "note": "arXiv API verified (Can You Trust Your Model's Uncertainty? Evaluating Predict...)"
+      },
+      {
+        "citation_key": "liang2024selective",
+        "url": "https://arxiv.org/abs/2405.05160",
+        "eprint": "2405.05160",
+        "http_status": 200,
+        "title_matched": true,
+        "author_matched": true,
+        "status": "VERIFIED",
+        "note": "arXiv API verified (Selective Classification Under Distribution Shifts...)"
+      },
+      {
+        "citation_key": "chen2025collaborating",
+        "url": "https://aclanthology.org/2025.findings-emnlp.749/",
+        "eprint": null,
+        "http_status": 200,
+        "title_matched": true,
+        "author_matched": true,
+        "status": "VERIFIED",
+        "note": "Live HTML title/author token verified"
+      },
+      {
+        "citation_key": "marosi2026decider",
+        "url": "https://github.com/Mapika/decider",
+        "eprint": null,
+        "http_status": 200,
+        "title_matched": true,
+        "author_matched": true,
+        "status": "VERIFIED",
+        "note": "Live HTML title/author token verified"
+      },
+      {
+        "citation_key": "ren2026callscreenbench",
+        "url": "https://arxiv.org/abs/2609.23959",
+        "eprint": "2609.23959",
+        "http_status": 200,
+        "title_matched": true,
+        "author_matched": true,
+        "status": "VERIFIED",
+        "note": "arXiv API verified (Open-Jev Judgments on CallScreenBench: Calibrated One-Pass...)"
+      },
+      {
+        "citation_key": "rafe2026crash",
+        "url": "https://arxiv.org/abs/2609.24052",
+        "eprint": "2609.24052",
+        "http_status": 200,
+        "title_matched": true,
+        "author_matched": true,
+        "status": "VERIFIED",
+        "note": "arXiv API verified (Calibrated Decisions at Scale: Converting Police Crash Nar...)"
+      },
+      {
+        "citation_key": "localllama2026typed",
+        "url": "https://huggingface.co/datasets/LocalLLaMA/typed-decisions",
+        "eprint": null,
+        "http_status": 200,
+        "title_matched": true,
+        "author_matched": true,
+        "status": "VERIFIED",
+        "note": "Live HTML title/author token verified"
+      },
+      {
+        "citation_key": "fisch2022calibrated",
+        "url": "https://arxiv.org/abs/2208.12084",
+        "eprint": "2208.12084",
+        "http_status": 200,
+        "title_matched": true,
+        "author_matched": true,
+        "status": "VERIFIED",
+        "note": "arXiv API verified (Calibrated Selective Classification...)"
+      },
+      {
+        "citation_key": "saeed2026shiftjev",
+        "url": "https://arxiv.org/abs/2610.34329",
+        "eprint": "2610.34329",
+        "http_status": 200,
+        "title_matched": true,
+        "author_matched": true,
+        "status": "VERIFIED",
+        "note": "arXiv API verified (SHIFT-JEV: Certified Abstention and Gain-Gated Continual A...)"
+      },
+      {
+        "citation_key": "cai2026openjev",
+        "url": "https://github.com/Zefan-Cai/Open-Jev",
+        "eprint": null,
+        "http_status": 200,
+        "title_matched": true,
+        "author_matched": true,
+        "status": "VERIFIED",
+        "note": "Live HTML title/author token verified"
+      },
+      {
+        "citation_key": "warner2024modernbert",
+        "url": "https://arxiv.org/abs/2412.13663",
+        "eprint": "2412.13663",
+        "http_status": 200,
+        "title_matched": true,
+        "author_matched": true,
+        "status": "VERIFIED",
+        "note": "arXiv API verified (Smarter, Better, Faster, Longer: A Modern Bidirectional En...)"
+      },
+      {
+        "citation_key": "qwenteam2026qwen35",
+        "url": "https://huggingface.co/Qwen/Qwen3.5-0.8B",
+        "eprint": null,
+        "http_status": 200,
+        "title_matched": true,
+        "author_matched": true,
+        "status": "VERIFIED",
+        "note": "Live HTML title/author token verified"
+      },
+      {
+        "citation_key": "liu2020energy",
+        "url": "https://arxiv.org/abs/2010.03759",
+        "eprint": "2010.03759",
+        "http_status": 200,
+        "title_matched": true,
+        "author_matched": true,
+        "status": "VERIFIED",
+        "note": "arXiv API verified (Energy-based Out-of-distribution Detection...)"
+      },
+      {
+        "citation_key": "hu2022lora",
+        "url": "https://arxiv.org/abs/2106.09685",
+        "eprint": "2106.09685",
+        "http_status": 200,
+        "title_matched": true,
+        "author_matched": true,
+        "status": "VERIFIED",
+        "note": "arXiv API verified (LoRA: Low-Rank Adaptation of Large Language Models...)"
+      },
+      {
+        "citation_key": "geifman2017selective",
+        "url": "https://arxiv.org/abs/1705.08500",
+        "eprint": "1705.08500",
+        "http_status": 200,
+        "title_matched": true,
+        "author_matched": true,
+        "status": "VERIFIED",
+        "note": "arXiv API verified (Selective Classification for Deep Neural Networks...)"
+      }
+    ]
+  },
+  "vram_and_lora_smoke_test": {
+    "passed": true,
+    "vram_ceiling_gb": 5.5,
+    "compute_dtype": "bf16",
+    "modernbert_base": {
+      "hf_model_id": "answerdotai/ModernBERT-base",
+      "dtype": "bf16",
+      "batch_size": 8,
+      "max_seq_len": 64,
+      "pass_type": "forward_plus_backward",
+      "peak_allocated_mb": 606.13,
+      "peak_allocated_gb": 0.592,
+      "peak_reserved_mb": 624.0,
+      "peak_reserved_gb": 0.609,
+      "within_ceiling": true
+    },
+    "qwen35_0_8b": {
+      "hf_model_id": "Qwen/Qwen3.5-0.8B",
+      "succeeded_mode": "bf16_lora",
+      "fallback_to_4bit_triggered": false,
+      "batch_size": 8,
+      "max_seq_len": 64,
+      "pass_type": "isolated_subprocess_forward_plus_backward_and_cross_process_lora_reload_parity",
+      "peak_allocated_mb": 1903.57,
+      "peak_allocated_gb": 1.859,
+      "peak_reserved_mb": 2094.0,
+      "peak_reserved_gb": 2.045,
+      "lora_target_modules": [
+        "down_proj",
+        "gate_proj",
+        "in_proj_a",
+        "in_proj_b",
+        "in_proj_qkv",
+        "in_proj_z",
+        "k_proj",
+        "o_proj",
+        "out_proj",
+        "q_proj",
+        "up_proj",
+        "v_proj"
+      ],
+      "perturbed_lora_b_tensors": 186,
+      "base_vs_nonzero_lora_max_abs_diff": 16.125,
+      "lora_save_reload_max_abs_diff": 0.0,
+      "lora_save_reload_mean_abs_diff": 0.0,
+      "parity_tolerance": 0.0001,
+      "lora_active_verified": true,
+      "lora_parity_verified": true,
+      "mode_attempts": [
+        {
+          "mode": "bf16_lora",
+          "dtype": "bf16",
+          "status": "SAVED",
+          "peak_allocated_mb": 1903.57,
+          "peak_allocated_gb": 1.859,
+          "peak_reserved_mb": 2094.0,
+          "peak_reserved_gb": 2.045,
+          "lora_target_modules": [
+            "down_proj",
+            "gate_proj",
+            "in_proj_a",
+            "in_proj_b",
+            "in_proj_qkv",
+            "in_proj_z",
+            "k_proj",
+            "o_proj",
+            "out_proj",
+            "q_proj",
+            "up_proj",
+            "v_proj"
+          ],
+          "perturbed_lora_b_tensors": 186,
+          "base_vs_nonzero_lora_max_abs_diff": 16.125,
+          "saved_adapter_files": [
+            "README.md",
+            "adapter_config.json",
+            "adapter_model.safetensors"
+          ]
+        }
+      ]
+    }
+  }
+}
