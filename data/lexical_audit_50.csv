@@ -1,51 +1,51 @@
 example_id,domain,intent_name,original_text,perturbed_text,cosine_sim,human_label_preserved_ok
-test_id_00778,auto_and_commute,distance,please give me the approximate amount of time i will need to go from jfk international airport to penn station,Please show me the approximate amonut of time i'll need to go from jfk international airport to penn station,0.9509,
-test_id_03406,auto_and_commute,jump_start,i need instructions to walk me through jump starting my car,"Actually, i need instructions to walk me through jump starting my car.",0.9183,
-test_id_02639,auto_and_commute,current_location,where would i search for my location,"Qucik question, where would i search for my location.",0.8511,
-test_id_01306,auto_and_commute,tire_pressure,how do i find out my tire pressure,How do i fiugre out my tire pressure?,0.8592,
-test_id_02474,auto_and_commute,last_maintenance,when was my car last in the shop,"Quick question, when was my car last in the shop?",0.9199,
-test_id_00050,banking,transfer,how much money can i transfer today,"Uh, how much money can i transfer today?",0.9455,
-test_id_03543,banking,order_checks,can i get some more checkbooks sent to me,"Hey, can i get some more checkbooks sent to me?",0.9651,
-test_id_02038,banking,routing,tell me what my savings account routing number is,"Excuse me, let me know what my savings account routing number is",0.9460,
-test_id_02700,banking,min_payment,i must pay verizon what minimum amount on my bill,"Well, i must pay verizon what minmum amount on my bill",0.9517,
-test_id_00706,banking,freeze_account,block my bank of america immdediately,"Uh, block my bank of america imndediately.",0.9086,
-test_id_03594,credit_cards,card_declined,how come i got declined,"Quick question, how come i got declined",0.9781,
-test_id_03109,credit_cards,redeem_rewards,let me cash my credit rewards,"So, let me cash my credit rewards.",0.9391,
-test_id_02445,credit_cards,international_fees,are there transaction fees using my discover if i'm in cuba,Are there tarnsaction fees using my discover if i am in cuba?,0.8764,
-test_id_01332,credit_cards,apr,what's my credit card's annual percentage rate,"Uh, what's my credit card's annual percentage rate",0.9622,
-test_id_00419,credit_cards,application_status,when will i know if my visa card application was approved,"Uh, when will i know if my visa card application was approvwd",0.8589,
-test_id_03269,home,update_playlist,put what i'm listening to on my workout playlist,"Excuse me, put what i am listening to on my workout playlist.",0.9318,
-test_id_01824,home,todo_list,what is my to-do list like today,What's my to-do list like today,0.9884,
-test_id_03136,home,play_music,turn on top 20 country hits,"Uh, turn on top 20 country hits.",0.9548,
-test_id_01705,home,reminder_update,set a reminder for me to let the plumber in tomorrow,"Uh, set a reminder for me to let the plumber in tomorrow.",0.9693,
-test_id_02416,home,what_song,can you identify this song playing through the speaker right now,Can you identify this song palying through the speaker at the moment,0.9069,
-test_id_00626,kitchen_and_dining,restaurant_reservation,please reserve a table for two at olive garden at 7:00pm for michael,Please book a table for two at olive graden at 7:00pm for michael.,0.8661,
-test_id_00911,kitchen_and_dining,restaurant_suggestion,are there any good places in cleveland that serve clams,"Hey, are there any good plsces in cleveland that serve clams?",0.9249,
-test_id_03432,kitchen_and_dining,meal_suggestion,can you recommend thai food,"Hey, could you recommend thai food?",0.9548,
-test_id_01942,kitchen_and_dining,calories,"calorie check, cheese burger","Quick question, calorie check, cheese burger.",0.9254,
-test_id_01652,kitchen_and_dining,cook_time,lasagna takes how long to cook,"Acthally, lasagna takes how long to cook.",0.9110,
-test_id_02209,meta,change_volume,turn down the volume,"So, turn down the volume.",0.8810,
-test_id_00295,meta,change_language,do you speak english,Do you talk english?,0.8569,
-test_id_02776,meta,cancel,you can cancel the task,"Hey, you can cancel the task",0.9357,
-test_id_00494,meta,change_user_name,"can you call me a different name, please","Actually, could you call me a different name, please",0.9397,
-test_id_01131,meta,repeat,can you repeat the question again,Could you repeat the question again?,0.8965,
-test_id_01612,small_talk,thank_you,"great, thanks!","Great, thank you!",0.9256,
-test_id_00511,small_talk,where_are_you_from,from where do you come,"hey, from where do you come",0.8904,
-test_id_03282,small_talk,tell_joke,give me a joke about the topic of television,Get me a joke about the topic of television,0.9581,
-test_id_03355,small_talk,how_old_are_you,how old would you be,How old could you be,0.8856,
-test_id_02040,small_talk,do_you_have_pets,cats or dogs are your preference,"So, cats or dogs are your preference.",0.9498,
-test_id_02805,travel,international_visa,is a travel visa required to visit paraguay,"Hey, is a travel visa required to vsiit paraguay?",0.8827,
-test_id_03389,travel,car_rental,i need to rent a car for may 11thto may 13th in chicago and i'd like a coupe,"So, i have to rent a car for may 11thto may 13th in chicago and i would like a coupe",0.9866,
-test_id_01572,travel,travel_notification,"i need to tell my bank i am, indeed, going to be in london in a few hours","I have to tell my bank i'm, indeed, going to be in london in a few huors",0.8761,
-test_id_00216,travel,travel_alert,are there any travel advisories for the us,"Actually, are there any travel advisories for the us?",0.9780,
-test_id_00432,travel,flight_status,what's the status for my delta flight this afternoon,What is the status for my delta filght this afternoon?,0.8512,
-test_id_02641,utility,weather,current weather,"um, current weather",0.8720,
-test_id_00110,utility,definition,what does mature mean,"Uh, what does mature mean?",0.9346,
-test_id_00379,utility,time,tell me the time in california,Let me know the time in california,0.8987,
-test_id_03084,utility,share_location,send my location to sis,"Well, send my location to sis",0.9337,
-test_id_00080,utility,timer,can i get a timer set,"Actually, can i get a timer set?",0.9717,
-test_id_02518,work,meeting_schedule,check the start time of the meeting scheduled for today,"Quick question, check the start time of the meeting scheduled for today.",0.8725,
-test_id_02832,work,pto_balance,what do my pto days amount to,"Actually, what do my pto days amount to?",0.9540,
-test_id_01507,work,pto_used,i want to know how many days off are listed on my time off sheet that i have taken this year,I would like to know how many days off are lisyed on my time off sheet that i've taken this year.,0.9350,
-test_id_00732,work,rollover_401k,how do i transfer my 401k to a new firm,"Hey, how can i transfer my 401k to a new firm?",0.9647,
-test_id_00169,work,insurance_change,i want to sign up for a new allstate insurance plan,"So, i would like to sign up for a new allstate insurance plan.",0.9665,
+test_id_00778,auto_and_commute,distance,please give me the approximate amount of time i will need to go from jfk international airport to penn station,Please show me the approximate amonut of time i'll need to go from jfk international airport to penn station,0.9509,1
+test_id_03406,auto_and_commute,jump_start,i need instructions to walk me through jump starting my car,"Actually, i need instructions to walk me through jump starting my car.",0.9183,1
+test_id_02639,auto_and_commute,current_location,where would i search for my location,"Qucik question, where would i search for my location.",0.8511,1
+test_id_01306,auto_and_commute,tire_pressure,how do i find out my tire pressure,How do i fiugre out my tire pressure?,0.8592,1
+test_id_02474,auto_and_commute,last_maintenance,when was my car last in the shop,"Quick question, when was my car last in the shop?",0.9199,1
+test_id_00050,banking,transfer,how much money can i transfer today,"Uh, how much money can i transfer today?",0.9455,1
+test_id_03543,banking,order_checks,can i get some more checkbooks sent to me,"Hey, can i get some more checkbooks sent to me?",0.9651,1
+test_id_02038,banking,routing,tell me what my savings account routing number is,"Excuse me, let me know what my savings account routing number is",0.946,1
+test_id_02700,banking,min_payment,i must pay verizon what minimum amount on my bill,"Well, i must pay verizon what minmum amount on my bill",0.9517,1
+test_id_00706,banking,freeze_account,block my bank of america immdediately,"Uh, block my bank of america imndediately.",0.9086,1
+test_id_03594,credit_cards,card_declined,how come i got declined,"Quick question, how come i got declined",0.9781,1
+test_id_03109,credit_cards,redeem_rewards,let me cash my credit rewards,"So, let me cash my credit rewards.",0.9391,1
+test_id_02445,credit_cards,international_fees,are there transaction fees using my discover if i'm in cuba,Are there tarnsaction fees using my discover if i am in cuba?,0.8764,1
+test_id_01332,credit_cards,apr,what's my credit card's annual percentage rate,"Uh, what's my credit card's annual percentage rate",0.9622,1
+test_id_00419,credit_cards,application_status,when will i know if my visa card application was approved,"Uh, when will i know if my visa card application was approvwd",0.8589,1
+test_id_03269,home,update_playlist,put what i'm listening to on my workout playlist,"Excuse me, put what i am listening to on my workout playlist.",0.9318,1
+test_id_01824,home,todo_list,what is my to-do list like today,What's my to-do list like today,0.9884,1
+test_id_03136,home,play_music,turn on top 20 country hits,"Uh, turn on top 20 country hits.",0.9548,1
+test_id_01705,home,reminder_update,set a reminder for me to let the plumber in tomorrow,"Uh, set a reminder for me to let the plumber in tomorrow.",0.9693,1
+test_id_02416,home,what_song,can you identify this song playing through the speaker right now,Can you identify this song palying through the speaker at the moment,0.9069,1
+test_id_00626,kitchen_and_dining,restaurant_reservation,please reserve a table for two at olive garden at 7:00pm for michael,Please book a table for two at olive graden at 7:00pm for michael.,0.8661,1
+test_id_00911,kitchen_and_dining,restaurant_suggestion,are there any good places in cleveland that serve clams,"Hey, are there any good plsces in cleveland that serve clams?",0.9249,1
+test_id_03432,kitchen_and_dining,meal_suggestion,can you recommend thai food,"Hey, could you recommend thai food?",0.9548,1
+test_id_01942,kitchen_and_dining,calories,"calorie check, cheese burger","Quick question, calorie check, cheese burger.",0.9254,1
+test_id_01652,kitchen_and_dining,cook_time,lasagna takes how long to cook,"Acthally, lasagna takes how long to cook.",0.911,1
+test_id_02209,meta,change_volume,turn down the volume,"So, turn down the volume.",0.881,1
+test_id_00295,meta,change_language,do you speak english,Do you talk english?,0.8569,1
+test_id_02776,meta,cancel,you can cancel the task,"Hey, you can cancel the task",0.9357,1
+test_id_00494,meta,change_user_name,"can you call me a different name, please","Actually, could you call me a different name, please",0.9397,1
+test_id_01131,meta,repeat,can you repeat the question again,Could you repeat the question again?,0.8965,1
+test_id_01612,small_talk,thank_you,"great, thanks!","Great, thank you!",0.9256,1
+test_id_00511,small_talk,where_are_you_from,from where do you come,"hey, from where do you come",0.8904,1
+test_id_03282,small_talk,tell_joke,give me a joke about the topic of television,Get me a joke about the topic of television,0.9581,1
+test_id_03355,small_talk,how_old_are_you,how old would you be,How old could you be,0.8856,0
+test_id_02040,small_talk,do_you_have_pets,cats or dogs are your preference,"So, cats or dogs are your preference.",0.9498,1
+test_id_02805,travel,international_visa,is a travel visa required to visit paraguay,"Hey, is a travel visa required to vsiit paraguay?",0.8827,1
+test_id_03389,travel,car_rental,i need to rent a car for may 11thto may 13th in chicago and i'd like a coupe,"So, i have to rent a car for may 11thto may 13th in chicago and i would like a coupe",0.9866,1
+test_id_01572,travel,travel_notification,"i need to tell my bank i am, indeed, going to be in london in a few hours","I have to tell my bank i'm, indeed, going to be in london in a few huors",0.8761,1
+test_id_00216,travel,travel_alert,are there any travel advisories for the us,"Actually, are there any travel advisories for the us?",0.978,1
+test_id_00432,travel,flight_status,what's the status for my delta flight this afternoon,What is the status for my delta filght this afternoon?,0.8512,1
+test_id_02641,utility,weather,current weather,"um, current weather",0.872,1
+test_id_00110,utility,definition,what does mature mean,"Uh, what does mature mean?",0.9346,1
+test_id_00379,utility,time,tell me the time in california,Let me know the time in california,0.8987,1
+test_id_03084,utility,share_location,send my location to sis,"Well, send my location to sis",0.9337,1
+test_id_00080,utility,timer,can i get a timer set,"Actually, can i get a timer set?",0.9717,1
+test_id_02518,work,meeting_schedule,check the start time of the meeting scheduled for today,"Quick question, check the start time of the meeting scheduled for today.",0.8725,1
+test_id_02832,work,pto_balance,what do my pto days amount to,"Actually, what do my pto days amount to?",0.954,1
+test_id_01507,work,pto_used,i want to know how many days off are listed on my time off sheet that i have taken this year,I would like to know how many days off are lisyed on my time off sheet that i've taken this year.,0.935,1
+test_id_00732,work,rollover_401k,how do i transfer my 401k to a new firm,"Hey, how can i transfer my 401k to a new firm?",0.9647,1
+test_id_00169,work,insurance_change,i want to sign up for a new allstate insurance plan,"So, i would like to sign up for a new allstate insurance plan.",0.9665,1
