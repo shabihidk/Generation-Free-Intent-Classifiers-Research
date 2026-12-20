@@ -1,1 +1,1 @@
-"""Package scaffold (Phase 1)."""
+"""Post-hoc ID-validation temperature scaling utilities (Phase 3)."""

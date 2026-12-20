@@ -1,0 +1,71 @@
+{
+  "arm": "arm1_modernbert",
+  "model_id": "answerdotai/ModernBERT-base",
+  "seed": 2026,
+  "hw_config": "configs/hw_local_6gb.yaml",
+  "device_name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "precision": "bf16_amp_full_ft",
+  "fast_linear_attn_kernels": {
+    "triton": false,
+    "flash_linear_attention": false,
+    "causal_conv1d": false
+  },
+  "micro_batch_size": 16,
+  "grad_accum_steps": 2,
+  "effective_batch_size": 32,
+  "trainable_params": 149697144,
+  "total_params": 149697144,
+  "train_time_sec": 728.05,
+  "infer_time_sec": 5.61,
+  "peak_vram_gib": 2.8993,
+  "peak_reserved_gib": 3.0039,
+  "best_epoch": 4,
+  "val_id_acc": 0.97125,
+  "val_id_macro_f1": 0.971037,
+  "val_id_nll_raw": 0.130644,
+  "val_id_nll_cal": 0.125148,
+  "temperature_star": 1.207256,
+  "reload_parity_max_diff": 0.0,
+  "epoch_history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.55953,
+      "val_nll": 0.191739,
+      "val_acc": 0.95375,
+      "val_macro_f1": 0.95334,
+      "epoch_sec": 162.6
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.069697,
+      "val_nll": 0.152566,
+      "val_acc": 0.96125,
+      "val_macro_f1": 0.960653,
+      "epoch_sec": 157.09
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.015805,
+      "val_nll": 0.146204,
+      "val_acc": 0.970833,
+      "val_macro_f1": 0.970615,
+      "epoch_sec": 124.73
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.004936,
+      "val_nll": 0.130644,
+      "val_acc": 0.97125,
+      "val_macro_f1": 0.971037,
+      "epoch_sec": 136.42
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.00157,
+      "val_nll": 0.130979,
+      "val_acc": 0.970417,
+      "val_macro_f1": 0.970193,
+      "epoch_sec": 137.7
+    }
+  ]
+}

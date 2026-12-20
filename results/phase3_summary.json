@@ -1,0 +1,48 @@
+{
+  "gate_3_status": "PASS",
+  "seeds": [
+    42,
+    1337,
+    2026
+  ],
+  "predictions_dir_mb": 23.1,
+  "arms": {
+    "arm1_modernbert": {
+      "val_acc": "0.9724+/-0.0023",
+      "nll_raw": 0.1238,
+      "nll_cal": 0.1187,
+      "t_star": "1.1975+/-0.0382",
+      "vram_gib": 2.899,
+      "train_s": 1927.2,
+      "parity": 0.0
+    },
+    "arm2_qwen_head": {
+      "val_acc": "0.9789+/-0.0002",
+      "nll_raw": 0.1548,
+      "nll_cal": 0.1162,
+      "t_star": "1.7149+/-0.0307",
+      "vram_gib": 1.763,
+      "train_s": 14875.6,
+      "parity": 0.0
+    },
+    "arm3_qwen_typed": {
+      "val_acc": "0.9785+/-0.0024",
+      "nll_raw": 0.1459,
+      "nll_cal": 0.1131,
+      "t_star": "1.6407+/-0.0296",
+      "vram_gib": 1.761,
+      "train_s": 14731.5,
+      "parity": 0.0
+    },
+    "arm4_qwen_ar": {
+      "val_acc": "0.9765+/-0.0035",
+      "nll_raw": 0.0835,
+      "nll_cal": 0.0641,
+      "t_star": "1.7262+/-0.0281",
+      "vram_gib": 2.482,
+      "train_s": 15227.5,
+      "parity": 0.0,
+      "schema_ok": 0.9971
+    }
+  }
+}

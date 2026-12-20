@@ -1,0 +1,88 @@
+{
+  "arm": "arm2_qwen_head",
+  "model_id": "Qwen/Qwen3.5-0.8B",
+  "seed": 1337,
+  "hw_config": "configs/hw_local_6gb.yaml",
+  "device_name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "precision": "bf16_lora",
+  "fallback_to_4bit": false,
+  "fast_linear_attn_kernels": {
+    "triton": false,
+    "flash_linear_attention": false,
+    "causal_conv1d": false
+  },
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "lora_target_modules": [
+    "down_proj",
+    "gate_proj",
+    "in_proj_a",
+    "in_proj_b",
+    "in_proj_qkv",
+    "in_proj_z",
+    "k_proj",
+    "o_proj",
+    "out_proj",
+    "q_proj",
+    "up_proj",
+    "v_proj"
+  ],
+  "micro_batch_size": 8,
+  "grad_accum_steps": 4,
+  "effective_batch_size": 32,
+  "trainable_params": 10945656,
+  "total_params": 763338680,
+  "train_time_sec": 4405.22,
+  "infer_time_sec": 97.93,
+  "peak_vram_gib": 1.763,
+  "peak_reserved_gib": 1.8867,
+  "best_epoch": 4,
+  "val_id_acc": 0.979167,
+  "val_id_macro_f1": 0.978963,
+  "val_id_nll_raw": 0.14049,
+  "val_id_nll_cal": 0.108302,
+  "temperature_star": 1.679562,
+  "reload_parity_max_diff": 0.0,
+  "epoch_history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.486716,
+      "val_nll": 0.37082,
+      "val_acc": 0.930833,
+      "val_macro_f1": 0.924535,
+      "epoch_sec": 868.75
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.107089,
+      "val_nll": 0.267617,
+      "val_acc": 0.954167,
+      "val_macro_f1": 0.951283,
+      "epoch_sec": 854.15
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.045408,
+      "val_nll": 0.164324,
+      "val_acc": 0.97125,
+      "val_macro_f1": 0.970964,
+      "epoch_sec": 855.37
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.011718,
+      "val_nll": 0.14049,
+      "val_acc": 0.979167,
+      "val_macro_f1": 0.978963,
+      "epoch_sec": 853.17
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.003193,
+      "val_nll": 0.140908,
+      "val_acc": 0.979167,
+      "val_macro_f1": 0.978963,
+      "epoch_sec": 968.32
+    }
+  ]
+}

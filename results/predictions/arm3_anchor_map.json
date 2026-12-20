@@ -1,0 +1,1093 @@
+{
+  "model_id": "Qwen/Qwen3.5-0.8B",
+  "prompt_template": "Classify the user intent.\nQuery: {text}\nIntent:",
+  "num_anchors": 120,
+  "id_intents": [
+    "accept_reservations",
+    "account_blocked",
+    "application_status",
+    "apr",
+    "are_you_a_bot",
+    "balance",
+    "bill_due",
+    "book_hotel",
+    "calculator",
+    "calendar",
+    "calendar_update",
+    "calories",
+    "cancel",
+    "car_rental",
+    "card_declined",
+    "carry_on",
+    "change_accent",
+    "change_ai_name",
+    "change_language",
+    "change_speed",
+    "change_user_name",
+    "change_volume",
+    "confirm_reservation",
+    "cook_time",
+    "credit_limit_change",
+    "credit_score",
+    "current_location",
+    "damaged_card",
+    "definition",
+    "directions",
+    "distance",
+    "do_you_have_pets",
+    "exchange_rate",
+    "find_phone",
+    "flight_status",
+    "flip_coin",
+    "freeze_account",
+    "fun_fact",
+    "gas",
+    "gas_type",
+    "goodbye",
+    "greeting",
+    "how_busy",
+    "how_old_are_you",
+    "income",
+    "ingredient_substitution",
+    "insurance",
+    "insurance_change",
+    "interest_rate",
+    "international_fees",
+    "international_visa",
+    "jump_start",
+    "last_maintenance",
+    "lost_luggage",
+    "make_call",
+    "meal_suggestion",
+    "meaning_of_life",
+    "meeting_schedule",
+    "min_payment",
+    "new_card",
+    "next_song",
+    "nutrition_info",
+    "oil_change_when",
+    "order",
+    "order_checks",
+    "order_status",
+    "pay_bill",
+    "payday",
+    "play_music",
+    "pto_balance",
+    "pto_request_status",
+    "pto_used",
+    "recipe",
+    "redeem_rewards",
+    "reminder_update",
+    "repeat",
+    "replacement_card_duration",
+    "report_fraud",
+    "report_lost_card",
+    "reset_settings",
+    "restaurant_reservation",
+    "restaurant_reviews",
+    "restaurant_suggestion",
+    "rewards_balance",
+    "roll_dice",
+    "rollover_401k",
+    "routing",
+    "schedule_maintenance",
+    "schedule_meeting",
+    "share_location",
+    "shopping_list_update",
+    "smart_home",
+    "spelling",
+    "taxes",
+    "tell_joke",
+    "text",
+    "thank_you",
+    "time",
+    "timer",
+    "timezone",
+    "tire_change",
+    "tire_pressure",
+    "todo_list",
+    "transactions",
+    "transfer",
+    "translate",
+    "travel_alert",
+    "travel_notification",
+    "travel_suggestion",
+    "uber",
+    "update_playlist",
+    "user_name",
+    "w2",
+    "weather",
+    "what_can_i_ask_you",
+    "what_song",
+    "where_are_you_from",
+    "whisper_mode",
+    "who_do_you_work_for",
+    "yes"
+  ],
+  "anchor_token_ids": [
+    38731,
+    18716,
+    2552,
+    20404,
+    10605,
+    7915,
+    4016,
+    9220,
+    28974,
+    12786,
+    2560,
+    23501,
+    8848,
+    18083,
+    18193,
+    383,
+    28149,
+    803,
+    3992,
+    4478,
+    3855,
+    7867,
+    26770,
+    854,
+    2222,
+    5284,
+    3602,
+    3575,
+    7044,
+    17425,
+    5821,
+    24307,
+    4238,
+    4392,
+    7848,
+    15775,
+    2605,
+    2029,
+    6605,
+    913,
+    44905,
+    40719,
+    12655,
+    488,
+    7661,
+    47326,
+    7857,
+    10079,
+    19172,
+    12079,
+    25803,
+    1151,
+    13017,
+    48797,
+    1562,
+    23032,
+    2199,
+    9412,
+    7903,
+    6582,
+    5319,
+    3429,
+    948,
+    1906,
+    11988,
+    6991,
+    3896,
+    50834,
+    4477,
+    29835,
+    1622,
+    1429,
+    10793,
+    20511,
+    5376,
+    12771,
+    7836,
+    15649,
+    5384,
+    4842,
+    51522,
+    8120,
+    10413,
+    48094,
+    21434,
+    944,
+    28109,
+    36941,
+    6236,
+    9574,
+    1103,
+    2046,
+    41019,
+    12744,
+    20983,
+    1414,
+    1394,
+    3984,
+    8749,
+    32832,
+    26405,
+    7035,
+    1697,
+    13726,
+    8059,
+    14260,
+    4953,
+    11208,
+    5640,
+    88864,
+    25935,
+    1156,
+    5374,
+    8831,
+    2466,
+    18398,
+    494,
+    3728,
+    364,
+    9542
+  ],
+  "anchor_tokens": [
+    " reservations",
+    " blocked",
+    " status",
+    " apr",
+    " bot",
+    " balance",
+    " due",
+    " hotel",
+    " calculator",
+    " calendar",
+    " update",
+    " calories",
+    " cancel",
+    " rental",
+    " declined",
+    " on",
+    " accent",
+    " name",
+    " language",
+    " speed",
+    " Name",
+    " volume",
+    " reservation",
+    " time",
+    " change",
+    " score",
+    " location",
+    " card",
+    " definition",
+    " directions",
+    " distance",
+    " pets",
+    " rate",
+    " phone",
+    " Status",
+    " coin",
+    " account",
+    " fact",
+    " gas",
+    " type",
+    " goodbye",
+    " greeting",
+    " busy",
+    " you",
+    " income",
+    " substitution",
+    " insurance",
+    " Change",
+    " Rate",
+    " fees",
+    " visa",
+    " start",
+    " maintenance",
+    " luggage",
+    " call",
+    " suggestion",
+    " life",
+    " schedule",
+    " payment",
+    " Card",
+    " song",
+    " info",
+    " when",
+    " order",
+    " checks",
+    " Order",
+    " bill",
+    " payday",
+    " music",
+    " Balance",
+    " request",
+    " used",
+    " recipe",
+    " rewards",
+    " Update",
+    " repeat",
+    " duration",
+    " fraud",
+    " lost",
+    " settings",
+    " Reservation",
+    " reviews",
+    " restaurant",
+    " Rewards",
+    " dice",
+    " work",
+    " routing",
+    " Maintenance",
+    " meeting",
+    " Location",
+    " list",
+    " home",
+    " spelling",
+    " taxes",
+    " joke",
+    " text",
+    " You",
+    " Time",
+    " timer",
+    " timezone",
+    " tire",
+    " pressure",
+    " List",
+    " transactions",
+    " transfer",
+    " translate",
+    " alert",
+    " notification",
+    " travel",
+    " uber",
+    " playlist",
+    " user",
+    " Work",
+    " weather",
+    " ask",
+    " Song",
+    " from",
+    " mode",
+    " for",
+    " yes"
+  ],
+  "intent_to_anchor": {
+    "accept_reservations": {
+      "label_id": 0,
+      "token_id": 38731,
+      "token_str": " reservations",
+      "domain": "kitchen_and_dining"
+    },
+    "account_blocked": {
+      "label_id": 1,
+      "token_id": 18716,
+      "token_str": " blocked",
+      "domain": "banking"
+    },
+    "application_status": {
+      "label_id": 2,
+      "token_id": 2552,
+      "token_str": " status",
+      "domain": "credit_cards"
+    },
+    "apr": {
+      "label_id": 3,
+      "token_id": 20404,
+      "token_str": " apr",
+      "domain": "credit_cards"
+    },
+    "are_you_a_bot": {
+      "label_id": 4,
+      "token_id": 10605,
+      "token_str": " bot",
+      "domain": "small_talk"
+    },
+    "balance": {
+      "label_id": 5,
+      "token_id": 7915,
+      "token_str": " balance",
+      "domain": "banking"
+    },
+    "bill_due": {
+      "label_id": 6,
+      "token_id": 4016,
+      "token_str": " due",
+      "domain": "banking"
+    },
+    "book_hotel": {
+      "label_id": 7,
+      "token_id": 9220,
+      "token_str": " hotel",
+      "domain": "travel"
+    },
+    "calculator": {
+      "label_id": 8,
+      "token_id": 28974,
+      "token_str": " calculator",
+      "domain": "utility"
+    },
+    "calendar": {
+      "label_id": 9,
+      "token_id": 12786,
+      "token_str": " calendar",
+      "domain": "home"
+    },
+    "calendar_update": {
+      "label_id": 10,
+      "token_id": 2560,
+      "token_str": " update",
+      "domain": "home"
+    },
+    "calories": {
+      "label_id": 11,
+      "token_id": 23501,
+      "token_str": " calories",
+      "domain": "kitchen_and_dining"
+    },
+    "cancel": {
+      "label_id": 12,
+      "token_id": 8848,
+      "token_str": " cancel",
+      "domain": "meta"
+    },
+    "car_rental": {
+      "label_id": 13,
+      "token_id": 18083,
+      "token_str": " rental",
+      "domain": "travel"
+    },
+    "card_declined": {
+      "label_id": 14,
+      "token_id": 18193,
+      "token_str": " declined",
+      "domain": "credit_cards"
+    },
+    "carry_on": {
+      "label_id": 15,
+      "token_id": 383,
+      "token_str": " on",
+      "domain": "travel"
+    },
+    "change_accent": {
+      "label_id": 16,
+      "token_id": 28149,
+      "token_str": " accent",
+      "domain": "meta"
+    },
+    "change_ai_name": {
+      "label_id": 17,
+      "token_id": 803,
+      "token_str": " name",
+      "domain": "meta"
+    },
+    "change_language": {
+      "label_id": 18,
+      "token_id": 3992,
+      "token_str": " language",
+      "domain": "meta"
+    },
+    "change_speed": {
+      "label_id": 19,
+      "token_id": 4478,
+      "token_str": " speed",
+      "domain": "meta"
+    },
+    "change_user_name": {
+      "label_id": 20,
+      "token_id": 3855,
+      "token_str": " Name",
+      "domain": "meta"
+    },
+    "change_volume": {
+      "label_id": 21,
+      "token_id": 7867,
+      "token_str": " volume",
+      "domain": "meta"
+    },
+    "confirm_reservation": {
+      "label_id": 22,
+      "token_id": 26770,
+      "token_str": " reservation",
+      "domain": "kitchen_and_dining"
+    },
+    "cook_time": {
+      "label_id": 23,
+      "token_id": 854,
+      "token_str": " time",
+      "domain": "kitchen_and_dining"
+    },
+    "credit_limit_change": {
+      "label_id": 24,
+      "token_id": 2222,
+      "token_str": " change",
+      "domain": "credit_cards"
+    },
+    "credit_score": {
+      "label_id": 25,
+      "token_id": 5284,
+      "token_str": " score",
+      "domain": "credit_cards"
+    },
+    "current_location": {
+      "label_id": 26,
+      "token_id": 3602,
+      "token_str": " location",
+      "domain": "auto_and_commute"
+    },
+    "damaged_card": {
+      "label_id": 27,
+      "token_id": 3575,
+      "token_str": " card",
+      "domain": "credit_cards"
+    },
+    "definition": {
+      "label_id": 28,
+      "token_id": 7044,
+      "token_str": " definition",
+      "domain": "utility"
+    },
+    "directions": {
+      "label_id": 29,
+      "token_id": 17425,
+      "token_str": " directions",
+      "domain": "auto_and_commute"
+    },
+    "distance": {
+      "label_id": 30,
+      "token_id": 5821,
+      "token_str": " distance",
+      "domain": "auto_and_commute"
+    },
+    "do_you_have_pets": {
+      "label_id": 31,
+      "token_id": 24307,
+      "token_str": " pets",
+      "domain": "small_talk"
+    },
+    "exchange_rate": {
+      "label_id": 32,
+      "token_id": 4238,
+      "token_str": " rate",
+      "domain": "travel"
+    },
+    "find_phone": {
+      "label_id": 33,
+      "token_id": 4392,
+      "token_str": " phone",
+      "domain": "utility"
+    },
+    "flight_status": {
+      "label_id": 34,
+      "token_id": 7848,
+      "token_str": " Status",
+      "domain": "travel"
+    },
+    "flip_coin": {
+      "label_id": 35,
+      "token_id": 15775,
+      "token_str": " coin",
+      "domain": "utility"
+    },
+    "freeze_account": {
+      "label_id": 36,
+      "token_id": 2605,
+      "token_str": " account",
+      "domain": "banking"
+    },
+    "fun_fact": {
+      "label_id": 37,
+      "token_id": 2029,
+      "token_str": " fact",
+      "domain": "small_talk"
+    },
+    "gas": {
+      "label_id": 38,
+      "token_id": 6605,
+      "token_str": " gas",
+      "domain": "auto_and_commute"
+    },
+    "gas_type": {
+      "label_id": 39,
+      "token_id": 913,
+      "token_str": " type",
+      "domain": "auto_and_commute"
+    },
+    "goodbye": {
+      "label_id": 40,
+      "token_id": 44905,
+      "token_str": " goodbye",
+      "domain": "small_talk"
+    },
+    "greeting": {
+      "label_id": 41,
+      "token_id": 40719,
+      "token_str": " greeting",
+      "domain": "small_talk"
+    },
+    "how_busy": {
+      "label_id": 42,
+      "token_id": 12655,
+      "token_str": " busy",
+      "domain": "kitchen_and_dining"
+    },
+    "how_old_are_you": {
+      "label_id": 43,
+      "token_id": 488,
+      "token_str": " you",
+      "domain": "small_talk"
+    },
+    "income": {
+      "label_id": 44,
+      "token_id": 7661,
+      "token_str": " income",
+      "domain": "work"
+    },
+    "ingredient_substitution": {
+      "label_id": 45,
+      "token_id": 47326,
+      "token_str": " substitution",
+      "domain": "kitchen_and_dining"
+    },
+    "insurance": {
+      "label_id": 46,
+      "token_id": 7857,
+      "token_str": " insurance",
+      "domain": "work"
+    },
+    "insurance_change": {
+      "label_id": 47,
+      "token_id": 10079,
+      "token_str": " Change",
+      "domain": "work"
+    },
+    "interest_rate": {
+      "label_id": 48,
+      "token_id": 19172,
+      "token_str": " Rate",
+      "domain": "banking"
+    },
+    "international_fees": {
+      "label_id": 49,
+      "token_id": 12079,
+      "token_str": " fees",
+      "domain": "credit_cards"
+    },
+    "international_visa": {
+      "label_id": 50,
+      "token_id": 25803,
+      "token_str": " visa",
+      "domain": "travel"
+    },
+    "jump_start": {
+      "label_id": 51,
+      "token_id": 1151,
+      "token_str": " start",
+      "domain": "auto_and_commute"
+    },
+    "last_maintenance": {
+      "label_id": 52,
+      "token_id": 13017,
+      "token_str": " maintenance",
+      "domain": "auto_and_commute"
+    },
+    "lost_luggage": {
+      "label_id": 53,
+      "token_id": 48797,
+      "token_str": " luggage",
+      "domain": "travel"
+    },
+    "make_call": {
+      "label_id": 54,
+      "token_id": 1562,
+      "token_str": " call",
+      "domain": "utility"
+    },
+    "meal_suggestion": {
+      "label_id": 55,
+      "token_id": 23032,
+      "token_str": " suggestion",
+      "domain": "kitchen_and_dining"
+    },
+    "meaning_of_life": {
+      "label_id": 56,
+      "token_id": 2199,
+      "token_str": " life",
+      "domain": "small_talk"
+    },
+    "meeting_schedule": {
+      "label_id": 57,
+      "token_id": 9412,
+      "token_str": " schedule",
+      "domain": "work"
+    },
+    "min_payment": {
+      "label_id": 58,
+      "token_id": 7903,
+      "token_str": " payment",
+      "domain": "banking"
+    },
+    "new_card": {
+      "label_id": 59,
+      "token_id": 6582,
+      "token_str": " Card",
+      "domain": "credit_cards"
+    },
+    "next_song": {
+      "label_id": 60,
+      "token_id": 5319,
+      "token_str": " song",
+      "domain": "home"
+    },
+    "nutrition_info": {
+      "label_id": 61,
+      "token_id": 3429,
+      "token_str": " info",
+      "domain": "kitchen_and_dining"
+    },
+    "oil_change_when": {
+      "label_id": 62,
+      "token_id": 948,
+      "token_str": " when",
+      "domain": "auto_and_commute"
+    },
+    "order": {
+      "label_id": 63,
+      "token_id": 1906,
+      "token_str": " order",
+      "domain": "home"
+    },
+    "order_checks": {
+      "label_id": 64,
+      "token_id": 11988,
+      "token_str": " checks",
+      "domain": "banking"
+    },
+    "order_status": {
+      "label_id": 65,
+      "token_id": 6991,
+      "token_str": " Order",
+      "domain": "home"
+    },
+    "pay_bill": {
+      "label_id": 66,
+      "token_id": 3896,
+      "token_str": " bill",
+      "domain": "banking"
+    },
+    "payday": {
+      "label_id": 67,
+      "token_id": 50834,
+      "token_str": " payday",
+      "domain": "work"
+    },
+    "play_music": {
+      "label_id": 68,
+      "token_id": 4477,
+      "token_str": " music",
+      "domain": "home"
+    },
+    "pto_balance": {
+      "label_id": 69,
+      "token_id": 29835,
+      "token_str": " Balance",
+      "domain": "work"
+    },
+    "pto_request_status": {
+      "label_id": 70,
+      "token_id": 1622,
+      "token_str": " request",
+      "domain": "work"
+    },
+    "pto_used": {
+      "label_id": 71,
+      "token_id": 1429,
+      "token_str": " used",
+      "domain": "work"
+    },
+    "recipe": {
+      "label_id": 72,
+      "token_id": 10793,
+      "token_str": " recipe",
+      "domain": "kitchen_and_dining"
+    },
+    "redeem_rewards": {
+      "label_id": 73,
+      "token_id": 20511,
+      "token_str": " rewards",
+      "domain": "credit_cards"
+    },
+    "reminder_update": {
+      "label_id": 74,
+      "token_id": 5376,
+      "token_str": " Update",
+      "domain": "home"
+    },
+    "repeat": {
+      "label_id": 75,
+      "token_id": 12771,
+      "token_str": " repeat",
+      "domain": "meta"
+    },
+    "replacement_card_duration": {
+      "label_id": 76,
+      "token_id": 7836,
+      "token_str": " duration",
+      "domain": "credit_cards"
+    },
+    "report_fraud": {
+      "label_id": 77,
+      "token_id": 15649,
+      "token_str": " fraud",
+      "domain": "banking"
+    },
+    "report_lost_card": {
+      "label_id": 78,
+      "token_id": 5384,
+      "token_str": " lost",
+      "domain": "credit_cards"
+    },
+    "reset_settings": {
+      "label_id": 79,
+      "token_id": 4842,
+      "token_str": " settings",
+      "domain": "meta"
+    },
+    "restaurant_reservation": {
+      "label_id": 80,
+      "token_id": 51522,
+      "token_str": " Reservation",
+      "domain": "kitchen_and_dining"
+    },
+    "restaurant_reviews": {
+      "label_id": 81,
+      "token_id": 8120,
+      "token_str": " reviews",
+      "domain": "kitchen_and_dining"
+    },
+    "restaurant_suggestion": {
+      "label_id": 82,
+      "token_id": 10413,
+      "token_str": " restaurant",
+      "domain": "kitchen_and_dining"
+    },
+    "rewards_balance": {
+      "label_id": 83,
+      "token_id": 48094,
+      "token_str": " Rewards",
+      "domain": "credit_cards"
+    },
+    "roll_dice": {
+      "label_id": 84,
+      "token_id": 21434,
+      "token_str": " dice",
+      "domain": "utility"
+    },
+    "rollover_401k": {
+      "label_id": 85,
+      "token_id": 944,
+      "token_str": " work",
+      "domain": "work"
+    },
+    "routing": {
+      "label_id": 86,
+      "token_id": 28109,
+      "token_str": " routing",
+      "domain": "banking"
+    },
+    "schedule_maintenance": {
+      "label_id": 87,
+      "token_id": 36941,
+      "token_str": " Maintenance",
+      "domain": "auto_and_commute"
+    },
+    "schedule_meeting": {
+      "label_id": 88,
+      "token_id": 6236,
+      "token_str": " meeting",
+      "domain": "work"
+    },
+    "share_location": {
+      "label_id": 89,
+      "token_id": 9574,
+      "token_str": " Location",
+      "domain": "utility"
+    },
+    "shopping_list_update": {
+      "label_id": 90,
+      "token_id": 1103,
+      "token_str": " list",
+      "domain": "home"
+    },
+    "smart_home": {
+      "label_id": 91,
+      "token_id": 2046,
+      "token_str": " home",
+      "domain": "home"
+    },
+    "spelling": {
+      "label_id": 92,
+      "token_id": 41019,
+      "token_str": " spelling",
+      "domain": "utility"
+    },
+    "taxes": {
+      "label_id": 93,
+      "token_id": 12744,
+      "token_str": " taxes",
+      "domain": "work"
+    },
+    "tell_joke": {
+      "label_id": 94,
+      "token_id": 20983,
+      "token_str": " joke",
+      "domain": "small_talk"
+    },
+    "text": {
+      "label_id": 95,
+      "token_id": 1414,
+      "token_str": " text",
+      "domain": "utility"
+    },
+    "thank_you": {
+      "label_id": 96,
+      "token_id": 1394,
+      "token_str": " You",
+      "domain": "small_talk"
+    },
+    "time": {
+      "label_id": 97,
+      "token_id": 3984,
+      "token_str": " Time",
+      "domain": "utility"
+    },
+    "timer": {
+      "label_id": 98,
+      "token_id": 8749,
+      "token_str": " timer",
+      "domain": "utility"
+    },
+    "timezone": {
+      "label_id": 99,
+      "token_id": 32832,
+      "token_str": " timezone",
+      "domain": "travel"
+    },
+    "tire_change": {
+      "label_id": 100,
+      "token_id": 26405,
+      "token_str": " tire",
+      "domain": "auto_and_commute"
+    },
+    "tire_pressure": {
+      "label_id": 101,
+      "token_id": 7035,
+      "token_str": " pressure",
+      "domain": "auto_and_commute"
+    },
+    "todo_list": {
+      "label_id": 102,
+      "token_id": 1697,
+      "token_str": " List",
+      "domain": "home"
+    },
+    "transactions": {
+      "label_id": 103,
+      "token_id": 13726,
+      "token_str": " transactions",
+      "domain": "banking"
+    },
+    "transfer": {
+      "label_id": 104,
+      "token_id": 8059,
+      "token_str": " transfer",
+      "domain": "banking"
+    },
+    "translate": {
+      "label_id": 105,
+      "token_id": 14260,
+      "token_str": " translate",
+      "domain": "travel"
+    },
+    "travel_alert": {
+      "label_id": 106,
+      "token_id": 4953,
+      "token_str": " alert",
+      "domain": "travel"
+    },
+    "travel_notification": {
+      "label_id": 107,
+      "token_id": 11208,
+      "token_str": " notification",
+      "domain": "travel"
+    },
+    "travel_suggestion": {
+      "label_id": 108,
+      "token_id": 5640,
+      "token_str": " travel",
+      "domain": "travel"
+    },
+    "uber": {
+      "label_id": 109,
+      "token_id": 88864,
+      "token_str": " uber",
+      "domain": "auto_and_commute"
+    },
+    "update_playlist": {
+      "label_id": 110,
+      "token_id": 25935,
+      "token_str": " playlist",
+      "domain": "home"
+    },
+    "user_name": {
+      "label_id": 111,
+      "token_id": 1156,
+      "token_str": " user",
+      "domain": "meta"
+    },
+    "w2": {
+      "label_id": 112,
+      "token_id": 5374,
+      "token_str": " Work",
+      "domain": "work"
+    },
+    "weather": {
+      "label_id": 113,
+      "token_id": 8831,
+      "token_str": " weather",
+      "domain": "utility"
+    },
+    "what_can_i_ask_you": {
+      "label_id": 114,
+      "token_id": 2466,
+      "token_str": " ask",
+      "domain": "small_talk"
+    },
+    "what_song": {
+      "label_id": 115,
+      "token_id": 18398,
+      "token_str": " Song",
+      "domain": "home"
+    },
+    "where_are_you_from": {
+      "label_id": 116,
+      "token_id": 494,
+      "token_str": " from",
+      "domain": "small_talk"
+    },
+    "whisper_mode": {
+      "label_id": 117,
+      "token_id": 3728,
+      "token_str": " mode",
+      "domain": "meta"
+    },
+    "who_do_you_work_for": {
+      "label_id": 118,
+      "token_id": 364,
+      "token_str": " for",
+      "domain": "small_talk"
+    },
+    "yes": {
+      "label_id": 119,
+      "token_id": 9542,
+      "token_str": " yes",
+      "domain": "meta"
+    }
+  }
+}

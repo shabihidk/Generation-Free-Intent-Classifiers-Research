@@ -1,0 +1,95 @@
+{
+  "arm": "arm4_qwen_ar",
+  "model_id": "Qwen/Qwen3.5-0.8B",
+  "seed": 2026,
+  "hw_config": "configs/hw_local_6gb.yaml",
+  "device_name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "precision": "bf16_lora",
+  "fallback_to_4bit": false,
+  "thinking_mode": false,
+  "fast_linear_attn_kernels": {
+    "triton": false,
+    "flash_linear_attention": false,
+    "causal_conv1d": false
+  },
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "lora_target_modules": [
+    "down_proj",
+    "gate_proj",
+    "in_proj_a",
+    "in_proj_b",
+    "in_proj_qkv",
+    "in_proj_z",
+    "k_proj",
+    "o_proj",
+    "out_proj",
+    "q_proj",
+    "up_proj",
+    "v_proj"
+  ],
+  "decoding": {
+    "do_sample": false,
+    "num_beams": 1,
+    "max_new_tokens": 16
+  },
+  "micro_batch_size": 8,
+  "grad_accum_steps": 4,
+  "effective_batch_size": 32,
+  "trainable_params": 10822656,
+  "total_params": 763215680,
+  "train_time_sec": 5408.39,
+  "infer_time_sec": 414.36,
+  "peak_vram_gib": 2.4805,
+  "peak_reserved_gib": 3.207,
+  "best_epoch": 4,
+  "best_val_tf_nll": 0.047995,
+  "val_id_acc": 0.978333,
+  "val_id_macro_f1": 0.979791,
+  "val_id_schema_valid_rate": 0.996667,
+  "schema_valid_rates_by_split": {
+    "val_id": 0.996667,
+    "test_id": 0.998889,
+    "test_lexical_shift": 0.998333,
+    "test_near_ood": 0.836667,
+    "test_far_ood": 0.529
+  },
+  "val_id_nll_raw": 0.082005,
+  "val_id_nll_cal": 0.061719,
+  "temperature_star": 1.753025,
+  "calibration_formula": "c_cal = sigmoid(logit(clip(seq_conf_raw, 1e-7, 1-1e-7)) / T_star), where T_star minimizes binary cross-entropy against I[pred_id == y] strictly on val_id.",
+  "first_tok_energy_sign": "negative_logsumexp (-logsumexp(first_step_logits)); lower = higher ID certainty",
+  "reload_parity_max_diff": 0.0,
+  "epoch_history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.427227,
+      "val_tf_nll": 0.085468,
+      "epoch_sec": 1073.42
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.033451,
+      "val_tf_nll": 0.056689,
+      "epoch_sec": 1085.62
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.010765,
+      "val_tf_nll": 0.050357,
+      "epoch_sec": 1078.56
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.003199,
+      "val_tf_nll": 0.047995,
+      "epoch_sec": 1088.16
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.000803,
+      "val_tf_nll": 0.048607,
+      "epoch_sec": 1077.35
+    }
+  ]
+}

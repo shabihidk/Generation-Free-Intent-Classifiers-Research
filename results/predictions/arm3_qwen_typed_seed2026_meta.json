@@ -1,0 +1,90 @@
+{
+  "arm": "arm3_qwen_typed",
+  "model_id": "Qwen/Qwen3.5-0.8B",
+  "seed": 2026,
+  "hw_config": "configs/hw_local_6gb.yaml",
+  "device_name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "precision": "bf16_lora",
+  "fallback_to_4bit": false,
+  "fast_linear_attn_kernels": {
+    "triton": false,
+    "flash_linear_attention": false,
+    "causal_conv1d": false
+  },
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "lora_target_modules": [
+    "down_proj",
+    "gate_proj",
+    "in_proj_a",
+    "in_proj_b",
+    "in_proj_qkv",
+    "in_proj_z",
+    "k_proj",
+    "o_proj",
+    "out_proj",
+    "q_proj",
+    "up_proj",
+    "v_proj"
+  ],
+  "anchor_map_path": "results/predictions/arm3_anchor_map.json",
+  "lm_head_equiv_max_diff": 0.0,
+  "micro_batch_size": 8,
+  "grad_accum_steps": 4,
+  "effective_batch_size": 32,
+  "trainable_params": 10822656,
+  "total_params": 763215680,
+  "train_time_sec": 5339.78,
+  "infer_time_sec": 105.06,
+  "peak_vram_gib": 1.7612,
+  "peak_reserved_gib": 1.8848,
+  "best_epoch": 4,
+  "val_id_acc": 0.979167,
+  "val_id_macro_f1": 0.979074,
+  "val_id_nll_raw": 0.145872,
+  "val_id_nll_cal": 0.113031,
+  "temperature_star": 1.643897,
+  "reload_parity_max_diff": 0.0,
+  "epoch_history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.512138,
+      "val_nll": 0.219818,
+      "val_acc": 0.954167,
+      "val_macro_f1": 0.954322,
+      "epoch_sec": 1075.44
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.090505,
+      "val_nll": 0.169661,
+      "val_acc": 0.9675,
+      "val_macro_f1": 0.966966,
+      "epoch_sec": 1066.3
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.022821,
+      "val_nll": 0.1466,
+      "val_acc": 0.974583,
+      "val_macro_f1": 0.974513,
+      "epoch_sec": 1072.63
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.006149,
+      "val_nll": 0.145872,
+      "val_acc": 0.979167,
+      "val_macro_f1": 0.979074,
+      "epoch_sec": 1072.32
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.001554,
+      "val_nll": 0.146105,
+      "val_acc": 0.979167,
+      "val_macro_f1": 0.979074,
+      "epoch_sec": 1048.18
+    }
+  ]
+}

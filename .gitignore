@@ -12,6 +12,7 @@ results/*
 !results/predictions/
 results/predictions/*
 !results/predictions/*.npz
+!results/predictions/*.json
 !results/predictions/.gitkeep
 
 # Python virtual environments & caches
