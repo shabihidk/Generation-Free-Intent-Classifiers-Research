@@ -40,7 +40,7 @@ Mirrors `.agents/rules/ccp-research-workflow.md`:
 | **Phase 1B** | Curated 10-Skill Stack (8 Third-Party + 2 Custom), Cross-Tool `.claude/skills` Mirror, Lean 3-Server MCPs & Token-Efficiency Protocol | `COMPLETE (Pushed)` | Shabih + AI | `scripts/gate_1b.py` (`PASS — EXIT 0`, 2026-12-19) | `5bdf7f5` |
 | **Phase 2** | Deterministic `CLINC150-Shift` Builder (120 ID / 30 Near-OOD / 1,000 Far-OOD / 3,600 Lexical-Shift) + Zero-Leakage & Distance Audit | `COMPLETE (Pushed)` | Shabih + AI | `scripts/gate_2.py` (`PASS — EXIT 0`, 2026-12-19) | `49ddf37` |
 | **Phase 3** | Model Training & LoRA Fine-Tuning Across All 4 Arms × 3 Seeds (`42, 1337, 2026`), ID-Val Temperature Scaling (`T*`) & Compressed `.npz` Caching | `COMPLETE (Pushed)` | Shabih + AI | `scripts/gate_3.py` (`PASS — EXIT 0`, 2026-12-20) | `b616458` |
-| **Phase 4** | Calibration, Post-Hoc Temperature Scaling (`T*`), Scoring Ablations (MSP/Entropy/Energy), Selective Risk-Coverage, Significance Tests & Latency Benchmarking | `COMPLETE (Pending Human Sign-Off)` | Shabih + AI | `scripts/gate_4.py` (`PASS — EXIT 0`, 2026-12-20) | `Pending approval` |
+| **Phase 4** | Calibration, Post-Hoc Temperature Scaling (`T*`), Scoring Ablations (MSP/Entropy/Energy), Selective Risk-Coverage, Significance Tests & Latency Benchmarking | `COMPLETE (Pushed)` | Shabih + AI | `scripts/gate_4.py` (`PASS — EXIT 0`, 2026-12-20) | `6f244ce` |
 | **Phase 5** | Programmatic LaTeX Macro/Table Generation (`paper/generated/`) & Publication-Grade Vector Figures (`results/figures/` -> `paper/figures/`) | `PENDING` | Shared | `scripts/gate_5.py` | `TBD` |
 | **Phase 6** | IEEE `12pt` Double-Spaced Manuscript (`paper/main.tex` + Annexures + Rubric B4 AI Disclosure Appendix) & Claim–Evidence Audit | `PENDING` | Shared | `scripts/gate_6.py` | `TBD` |
 | **Phase 7** | 10–12 Min Defense Presentation (`presentation/`), Q&A Contingency Deck, and Rubric C/D Structured Peer-Review Templates (`peer_review/`) | `PENDING` | Shared | `scripts/gate_7.py` | `TBD` |
@@ -144,8 +144,13 @@ Full details logged in `docs/errata_log.md`:
 
 ## 7. Next Action for Teammate / Next Agent Session
 
-1. **Phase 4 Complete — Pending Human Sign-Off**: `scripts/gate_4.py` passed (`EXIT 0`, `results/phase4_summary.json` = `1459` bytes). Wait for human approval before committing and pushing Phase 4. The 50-row human lexical audit is done (`49/50` preserved) and embedded in `results/master_metrics.json`.
+1. **Phase 4 Complete — Approved & Pushed**: `6f244ce` (Phase 4), `8357207` (`.gitattributes` keeps `results/*.json` at LF; without it the Gate 4 file hashes fail on a fresh Windows clone) and `0f9c29a` (`.gitignore`). The 50-row human lexical audit is done (`49/50` preserved) and embedded in `results/master_metrics.json`.
 2. **Phase 5 (Next Active Phase — Start in a Fresh Session, all MCPs OFF)**: generate `paper/generated/metrics_macros.tex`, `paper/generated/tables/*.tex` and vector figures strictly from `results/master_metrics.json`, `results/stat_tests.json` and `results/latency_profile.json` (no hand-typed numbers), then pass `scripts/gate_5.py`. Use `pooled_clustered` p-values and print the latency `hardware_tag` in every latency table or figure.
+   **Required Phase 5 error analysis** (not started; write the results to a JSON file first, so that tables stay programmatic):
+   - **(a) Arm 4 invalid OOD strings**: classify the `17.0%` Near-OOD and `47.6%` Far-OOD schema-invalid outputs (3-seed means). Suggested classes: exact name of a held-out Near-OOD intent, other plausible invented intent name, abstention-like text (e.g. "out of scope"), other. Truncation is already ruled out: the longest output on any split is `8` tokens against a limit of `16`. Strings are cached as `{split}_generated_text` in `results/predictions/arm4_qwen_ar_seed*.npz` (`src/eval/cache.py` skips that key, so load it directly). No GPU run is needed.
+   - **(b) The Arm 2 intent with AUROC < 0.50**: it is `no` (domain `meta`, `30` rows), mostly predicted as `yes` (`94.4%` of rows over the 3 seeds). Raw AUROC by seed 42 / 1337 / 2026: `0.450 / 0.926 / 0.925`; mean confidence `1.000 / 0.954 / 0.968`. Only seed 42 falls below 0.50, so report it as seed-dependent.
+   - **(c) Top-5 high-confidence Near-OOD failures per arm**: already computed in `master_metrics.json["per_domain_near_ood"]["arms"][<arm>][<raw|cal>]["top5_failure_intents"]`; tabulate and discuss them next to (b).
+   - **(d) `max_new_tokens` note for the paper**: config `12`, executed `16`, longest output `8` tokens, so predictions are unaffected (pitfall 14).
 3. **Optional before Phase 6**: run the T4 benchmark (`docs/t4_latency_instructions.md`). `configs/hw_local_6gb.yaml` defers the final wall-clock table to the T4 when Windows has no fused kernels.
 
 ---
