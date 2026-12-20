@@ -1,0 +1,512 @@
+% ============================================================================
+% GIKI FCSE CS 493 CCP, Group 35 -- IEEE manuscript with annexures (Phase 6)
+% Course Note-3: IEEEtran conference template, 12pt, double spacing.
+% Course Note-2: one document holding the paper, the references and Annexures A-C.
+% Single spacing is used only in floats, footnotes and the reference list.
+% Every model result comes from a \Res... macro, a caption macro or a generated table.
+% Ratios and products are computed from those macros at compile time. The few typed
+% numbers (settings, dataset counts, cited values) are registered in scripts/gate_6.py.
+% ============================================================================
+\documentclass[12pt,conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage[T1]{fontenc}
+\usepackage{setspace}
+\doublespacing
+\usepackage{cite}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{adjustbox}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{xfp}
+\usepackage[hyphens]{url}
+\usepackage[hidelinks]{hyperref}
+
+\input{generated/metrics_macros.tex}
+\input{generated/figure_captions.tex}
+
+% Compile-time arithmetic on generated macros (no typed results).
+\newcommand{\DerivedRatio}[2]{\fpeval{round(#1/#2,1)}}
+\newcommand{\DerivedProduct}[2]{\fpeval{round(#1*#2,3)}}
+\newcommand{\NearShare}{0.20}% design constant: Near-OOD share of the mixed pool
+
+\setlength{\emergencystretch}{3em}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\dblfloatpagefraction}{0.75}
+\renewcommand{\textfraction}{0.08}
+\setcounter{dbltopnumber}{2}
+
+\begin{document}
+
+\title{When Do Generation-Free Language Models Become Overconfident? Evaluating Calibration Under Near-OOD Intent Shift%
+\thanks{Prepared by Group 35 for the CS 493 Scientific Communication Complex Computing Problem, Fall 2026. AI assistance is disclosed in Annexure~\ref{annex:ai}.}}
+
+\author{%
+\IEEEauthorblockN{Muhammad Shabih Ul Hassan Raja}
+\IEEEauthorblockA{Reg. No. 2023506\\
+Faculty of Computer Science and Engineering\\
+Ghulam Ishaq Khan Institute (GIKI)\\
+Topi, Pakistan}
+\and
+\IEEEauthorblockN{Hamza Saeed Butt}
+\IEEEauthorblockA{Reg. No. 2023903\\
+Faculty of Computer Science and Engineering\\
+Ghulam Ishaq Khan Institute (GIKI)\\
+Topi, Pakistan}}
+
+\maketitle
+
+\begin{abstract}
+\emph{Problem:} Generation-free intent classifiers return a label and a probability in one forward pass. Request routers use that probability to decide when to abstain, but it is often checked only on supported intents.
+\emph{Method:} We compare four arms on CLINC150-Shift, which has 120 supported intents, 30 held-out intents from the same domains (Near-OOD), official out-of-scope queries (Far-OOD) and a lexically shifted copy of the test set. One arm is a ModernBERT encoder. Three arms share one Qwen3.5-0.8B backbone and one LoRA configuration and differ in the readout: a fixed linear head, a typed single-pass token readout, or autoregressive label generation. Each arm is trained with three seeds.
+\emph{Results:} Temperature scaling on in-distribution (ID) data lowers the ID calibration error to \ResIdEceCalMin{}--\ResIdEceCalMax{}, yet the error on the Near-OOD pool stays at \ResNearShiftEceCalMin{}--\ResNearShiftEceCalMax{}. After scaling, the typed readout beats the fixed head on Near-OOD AUROC (\ResArmThreeVsArmTwoNearAurocCalDelta{}) but loses to it on Far-OOD (\ResArmThreeVsArmTwoFarAurocCalDelta{}). Against generation it shows no significant Near-OOD ranking difference, a lower shift error, and about \DerivedRatio{\ResArmFourPFifty}{\ResArmThreePFifty} times lower median latency on our hardware. The generator leaves the label schema on \ResInvalidNearPct{}\% of Near-OOD and \ResInvalidFarPct{}\% of Far-OOD queries and never abstains.
+\emph{Takeaway:} Good ID calibration does not justify a confidence threshold under Near-OOD shift. Confidence still ranks queries usefully, so thresholds should be set and monitored on shifted traffic.
+\end{abstract}
+
+\begin{IEEEkeywords}
+intent classification, calibration, out-of-distribution detection, selective classification, language models, temperature scaling
+\end{IEEEkeywords}
+
+% ============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Assistants, tool-calling agents and triage systems route each request to one of a fixed set of intents. A router must be fast, must return a label that the next component accepts, and must know when a request is outside its scope. Language models can fill this role in two ways. An autoregressive model writes the label token by token. A \emph{generation-free} model reads a distribution over the allowed labels from a single forward pass, through a classification head or through the logits of dedicated label tokens. Recent ``System One'' decision models use the second form and present the returned probability as a basis for automated decisions~\cite{typesafe2026jev,marosi2026decider,cai2026openjev}.
+
+That probability is often validated only on supported requests. The difficult requests are different: a card-services assistant that supports \texttt{credit\_limit\_change} will also be asked about \texttt{credit\_limit}. Such a query shares the domain and vocabulary of the supported intents, but every label the model can return is wrong. We call this \emph{domain-matched near-out-of-distribution} (Near-OOD) shift. It matters because a closed-set classifier has no correct answer to give, so only its confidence can signal the problem.
+
+The design problem has three competing constraints: low single-query latency with schema-valid output, a small memory footprint (here a 6~GB laptop GPU), and confidence that supports abstention under shift. We study them through three research questions that were fixed in the project protocol before the dataset was built.
+
+\begin{itemize}
+\item \textbf{RQ1 (degradation).} How do calibration and abstention metrics change from ID data to lexical shift, Near-OOD and Far-OOD data across an encoder, a fixed-head decoder, a typed single-pass decoder and an autoregressive decoder?
+\item \textbf{RQ2 (recalibration and scoring).} Does temperature scaling fitted only on ID validation data survive these shifts, and do entropy or free-energy scores improve on the maximum softmax probability (MSP)?
+\item \textbf{RQ3 (ranking versus efficiency).} When probabilities are no longer calibrated, is the confidence \emph{ordering} still useful for abstention, and what does it cost in latency and memory?
+\end{itemize}
+
+We make four contributions.
+\begin{enumerate}
+\item \textbf{CLINC150-Shift}, a deterministic rebuild of CLINC150 with four test sets and with leakage, embedding-distance and manual label-preservation audits.
+\item \textbf{A matched readout comparison} in which three arms share the same backbone, prompt and LoRA configuration, with a ModernBERT encoder as an external reference.
+\item \textbf{A separation of probability quality from ranking quality} under shift, tested with utterance-clustered statistics and including results that go against the typed readout.
+\item \textbf{A failure audit} of label fabrication, antonym confusion and domain-level weaknesses, with every reported model result traced to a stored result file.
+\end{enumerate}
+
+% ============================================================================
+\section{Related Work}
+\label{sec:related}
+
+\textbf{Calibration and temperature scaling.} Guo et al.~\cite{guo2017calibration} showed that modern neural networks are often miscalibrated and that one temperature fitted on validation data is an effective correction when test data follow the same distribution. Ovadia et al.~\cite{ovadia2019uncertainty} found that such post-hoc calibration falls short as dataset shift grows. We test this pattern for intent routing, where the shift consists of new intents inside known domains.
+
+\textbf{OOD scores.} Liu et al.~\cite{liu2020energy} proposed a free-energy score over classifier logits as an alternative to the softmax confidence score. MSP, predictive entropy and free energy can all be computed from the same logits, so comparing them costs no extra forward pass.
+
+\textbf{Selective classification.} Geifman and El-Yaniv~\cite{geifman2017selective} studied deep classifiers with a reject option and the trade-off between risk and coverage. Fisch et al.~\cite{fisch2022calibrated} asked for calibrated uncertainty on the accepted examples. Liang et al.~\cite{liang2024selective} extended selective classification to label-shifted and covariate-shifted inputs. We follow the same operational view: an unsupported query that the system answers counts as an error.
+
+\textbf{Intent classification.} CLINC150~\cite{larson2019clinc150} contains 150 intents in ten domains and a separate out-of-scope set. Its authors reported that a BERT classifier trained with out-of-scope examples reached 96.9\% in-scope accuracy but only 40.3\% out-of-scope recall. Later work applied large language models to intent classification with OOD detection~\cite{sali2025navigating} and combined small and large models for few-shot intent detection~\cite{chen2025collaborating}.
+
+\textbf{Encoders, decoders and typed decisions.} Kasa et al.~\cite{kasa2025generative} compared generative and discriminative transformers for text classification. Our encoder arm uses ModernBERT~\cite{warner2024modernbert}. Our decoder arms use Qwen3.5-0.8B, a compact hybrid of gated DeltaNet and gated attention layers~\cite{qwenteam2026qwen35}, adapted with LoRA~\cite{hu2022lora}. One-pass typed decisions have been released as a commercial system~\cite{typesafe2026jev} and as open implementations~\cite{marosi2026decider,cai2026openjev}, and applied to scam-call screening~\cite{ren2026callscreenbench} and crash-report coding~\cite{rafe2026crash}. Certified abstention for such models under shift has also been proposed~\cite{saeed2026shiftjev}. Several of these sources are product posts, repositories or preprints, and we cite them for context only.
+
+\textbf{Gap.} In the sources we reviewed, we did not find a comparison that fixes the backbone and adaptation budget, varies only the readout, and reports calibration, abstention and latency together under domain-matched Near-OOD shift. This study addresses that combination.
+
+% ============================================================================
+\section{Benchmark and Experimental Protocol}
+\label{sec:method}
+
+\subsection{The CLINC150-Shift Benchmark}
+\label{sec:data}
+
+We rebuild CLINC150 (the \texttt{plus} configuration) into one training set, one validation set and four test sets with a fixed split seed. In each of the \ResNDomains{} domains, \ResNIdPerDomain{} intents are kept as ID and \ResNNearPerDomain{} are held out, which gives 120 ID and 30 Near-OOD intents.
+
+\begin{itemize}
+\item \textbf{ID:} \ResNTrain{} training, \ResNVal{} validation and \ResNIdTest{} test utterances.
+\item \textbf{Near-OOD:} \ResNNearTest{} test utterances of the 30 held-out intents. No utterance of these intents is used for training or validation.
+\item \textbf{Far-OOD:} the \ResNFarTest{} official out-of-scope test queries. The official out-of-scope training and validation queries are discarded.
+\item \textbf{Lexical shift:} \ResNLexTest{} one-to-one rewrites of the ID test set using contractions, conservative phrase swaps, light typing errors, fillers, and casing or punctuation changes.
+\end{itemize}
+
+\textbf{Leakage.} The upstream data contain 38 normalized utterances that occur in more than one split. We consolidate each duplicate group into the training set through 51 within-intent swaps. After this step no normalized utterance is shared between any two splits.
+
+\textbf{Distance check.} We embed all queries with a separate sentence encoder and take the maximum cosine similarity to the ID class centroids. The mean falls from \ResCentroidSimId{} (ID) to \ResCentroidSimNear{} (Near-OOD) and \ResCentroidSimFar{} (Far-OOD), so the held-out intents are closer to the supported ones than the official out-of-scope queries are.
+
+\textbf{Label preservation.} One manual pass over a stratified sample of \ResAuditRows{} rewritten utterances judged \ResAuditPreserved{} of them (\ResAuditRatePct{}\%) to keep the original intent. The sample is small and has a single rating per row, so we report no agreement statistic.
+
+\subsection{Four Arms}
+\label{sec:arms}
+
+\begin{itemize}
+\item \textbf{Arm 1, encoder.} ModernBERT-base, fine-tuned end to end with a 120-way linear head.
+\item \textbf{Arm 2, fixed head.} Qwen3.5-0.8B with LoRA and a trained 120-way linear head on the last prompt token.
+\item \textbf{Arm 3, typed single-pass readout.} The same backbone and LoRA configuration. Each intent is mapped to a unique single-token anchor, and the frozen language-model head is read at these 120 tokens only.
+\item \textbf{Arm 4, autoregressive.} The same backbone and LoRA configuration, trained to write the intent name and an end token, with greedy decoding and no reasoning mode. The prompt does not list the allowed labels.
+\end{itemize}
+
+Arms 2--4 use the same prompt. Arms 1--3 always return one of the 120 labels. Arm 4 can write any string, and an output that is not an ID label is counted as invalid and incorrect. All arms use five epochs and an effective batch size of 32, select the checkpoint with the lowest ID validation loss, and are trained with seeds 42, 1337 and 2026. Annexure~\ref{annex:repro} lists all settings. Arms 2--4 isolate the readout. Arm 1 differs from them in architecture, size, pretraining and tuning method, so comparisons with Arm 1 describe whole systems and not a single cause.
+
+\subsection{Confidence and Recalibration}
+\label{sec:confidence}
+
+Arms 1--3 produce a logit $z_k(x)$ for each of the $K=120$ intents, and
+\begin{equation}
+p(k \mid x; T) = \frac{\exp\bigl(z_k(x)/T\bigr)}{\sum_{j=1}^{K} \exp\bigl(z_j(x)/T\bigr)} .
+\label{eq:softmax}
+\end{equation}
+The confidence $\hat{c}(x)$ is the largest of these probabilities (MSP). For Arm 4 the confidence is the geometric mean of the probabilities of the $L$ generated tokens, including the end token:
+\begin{equation}
+\hat{c}_{\mathrm{AR}}(x) = \exp\Bigl(\tfrac{1}{L}\textstyle\sum_{t=1}^{L} \log p(\hat{w}_t \mid x, \hat{w}_{<t})\Bigr) .
+\label{eq:arconf}
+\end{equation}
+
+The temperature $T^{*}$ is fitted on ID validation data only. Arms 1--3 minimize the multiclass negative log-likelihood (NLL). Arm 4 has no distribution over the 120 intents, so $T^{*}$ rescales the log-odds of $\hat{c}_{\mathrm{AR}}$ to minimize binary cross-entropy against correctness. This map is monotone and cannot change the Arm 4 ranking. For Arms 1--3 we also compare two other scores, negative entropy and negative free energy:
+\begin{align}
+S_{\mathrm{Ent}}(x) &= \textstyle\sum_{k} p(k \mid x; T) \log p(k \mid x; T), \label{eq:entropy}\\
+S_{\mathrm{En}}(x) &= T \log \textstyle\sum_{k} \exp\bigl(z_k(x)/T\bigr). \label{eq:energy}
+\end{align}
+
+\subsection{Metrics and Evaluation Tracks}
+\label{sec:metrics}
+
+NLL is undefined when the true intent is not a label, so metrics are split by regime. On ID and lexical-shift data we report accuracy and the 15-bin equal-mass adaptive expected calibration error (ECE), plus multiclass NLL and Brier score for Arms 1--3. For abstention we pool the ID test set with one OOD set and define correctness $r_i = \mathbb{I}[\hat{y}_i = y_i]$ for ID queries and $r_i = 0$ for every OOD query. With $M=15$ equal-mass bins $B_m$ over $N$ pooled queries,
+\begin{equation}
+\mathrm{ShiftECE} = \sum_{m=1}^{M} \frac{|B_m|}{N} \bigl|\bar{r}(B_m) - \bar{c}(B_m)\bigr| ,
+\label{eq:shiftece}
+\end{equation}
+where $\bar{r}$ and $\bar{c}$ are the mean correctness and confidence in a bin. If every bin is overconfident, the absolute values drop out and
+\begin{equation}
+\mathrm{ShiftECE} = (1-\pi)\, g_{\mathrm{ID}} + \pi\, \bar{c}_{\mathrm{OOD}} ,
+\label{eq:prevalence}
+\end{equation}
+where $\pi$ is the OOD share of the pool, $g_{\mathrm{ID}}$ is mean ID confidence minus ID accuracy, and $\bar{c}_{\mathrm{OOD}}$ is the mean confidence on OOD queries. The magnitude of Shift ECE therefore depends directly on $\pi$, which is 20\% in our Near-OOD pool.
+
+Ranking quality is measured by the OOD AUROC, by the false-positive rate on OOD queries when 95\% of ID queries are accepted (FPR@95TPR), and by the area under the risk--coverage curve,
+\begin{equation}
+\mathrm{AURC} = \frac{1}{N} \sum_{k=1}^{N} \frac{1}{k} \sum_{j=1}^{k} \bigl(1 - r_{(j)}\bigr) ,
+\label{eq:aurc}
+\end{equation}
+with queries sorted by decreasing confidence. E-AURC subtracts the AURC of an ideal ranking.
+
+\textbf{Track A} compares all four arms with quantities that every arm provides: accuracy, confidence-based calibration, and abstention metrics. \textbf{Track B} covers metrics that need the full 120-class logits and is limited to Arms 1--3. For Arm 4 we report entropy and energy of the first generated token in a separate auxiliary block, because these values come from the vocabulary distribution and are not comparable with a 120-class distribution.
+
+\subsection{Statistical Analysis}
+\label{sec:stats}
+
+Values are means over three seeds with the sample standard deviation (SD). AUROC differences are tested with DeLong's test, AURC and Shift ECE differences with 1{,}000 paired bootstrap resamples, and accuracy differences with McNemar's test. The three seeds score the same utterances. Treating their pooled predictions as independent would count each utterance three times and understate the variance. Our primary analysis (\texttt{pooled\_clustered}) therefore clusters by utterance, which is the more conservative choice. Holm--Bonferroni correction is applied within each metric, pool and variant: over the three preregistered matched-backbone pairs, and over all six pairs when Arm 1 is involved. The protocol was fixed in our repository before the dataset was built, but it was not registered externally. We use $\alpha = 0.05$ and report a non-significant result as ``no significant difference'', not as equivalence.
+
+\subsection{Hardware and Protocol Transparency}
+\label{sec:hardware}
+
+Latency and memory were measured on one \ResGpuName{} under Windows with batch size 1 and bf16 precision. No fused linear-attention kernel was active, so the Qwen3.5 layers ran in the PyTorch fallback. We tag all timings as \texttt{\ResHardwareTag{}}. Each arm ran \ResLatPasses{} passes with rotated arm order, each with \ResLatWarmup{} warm-up and \ResLatMeasured{} timed calls. We report the pass with the median p50 and the range over passes. Timing starts with token ids on the GPU and ends with the predicted label and its confidence. A portable script for a Linux T4 GPU is included in the repository but has not been run on a T4.
+
+One setting differs from the locked configuration file. The file lists a limit of \ResTokenLimitConfig{} new tokens for Arm 4, and the runs used \ResTokenLimitExecuted{}. The longest output on any split has \ResTokenMaxObserved{} tokens and none was truncated, so the difference did not affect any prediction.
+
+% ============================================================================
+\section{Experimental Results}
+\label{sec:results}
+
+\input{generated/tables/tab1_main_track_a.tex}
+
+\subsection{Accuracy Is Similar Across Arms}
+\label{sec:accuracy}
+
+Table~\ref{tab:main} gives the Track A results. ID accuracy lies between \ResArmOneIdAcc{}\% (Arm 1) and \ResArmTwoIdAcc{}\% (Arm 2). In every arm it is within one percentage point of ID validation accuracy, and lexical shift lowers it by less than one further point, so we see no sign that checkpoint selection overfitted the validation set. No pair of arms differs significantly in accuracy on either test set. The differences below are therefore differences in confidence and not in closed-set skill.
+
+\subsection{Ablation 1: ID Recalibration Does Not Transfer to Near-OOD}
+\label{sec:ablation1}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig1_shift_reliability_collapse.pdf}
+\caption{\FigCaptionShiftReliability}
+\label{fig:shift}
+\end{figure*}
+
+All arms are overconfident on ID data before scaling, with fitted temperatures from \ResArmOneTstar{} (Arm 1) to \ResArmFourTstar{} (Arm 4). Temperature scaling reduces the ID adaptive ECE from \ResIdEceRawMin{}--\ResIdEceRawMax{} to \ResIdEceCalMin{}--\ResIdEceCalMax{}, and the benefit carries over to lexical shift, where the scaled error is at most \ResArmFourLexEceCal{} (Fig.~\ref{fig:shift}).
+
+It does not carry over to Near-OOD. Shift ECE falls from \ResNearShiftEceRawMin{}--\ResNearShiftEceRawMax{} to \ResNearShiftEceCalMin{}--\ResNearShiftEceCalMax{}, which is still many times the ID error. The cause is visible without any binning: after scaling, the mean confidence on Near-OOD queries is \ResArmTwoNearOodConfCal{} for Arm 2, \ResArmThreeNearOodConfCal{} for Arm 3, \ResArmOneNearOodConfCal{} for Arm 1 and \ResArmFourNearOodConfCal{} for Arm 4, although no returned label can be correct.
+
+\textbf{Prevalence dependence.} Equation~\eqref{eq:prevalence} reproduces the three-seed mean Shift ECE of every arm, on both OOD pools, to within 0.0005. For Arm 4, the OOD term alone contributes $\NearShare \times \ResArmFourNearOodConfCal = \DerivedProduct{\NearShare}{\ResArmFourNearOodConfCal}$ of the measured \ResArmFourNearShiftEceCal{}. A pool with another OOD share would give another magnitude. Shift ECE is valid here for comparing arms on the same pool, and it should not be read as a universal constant. The mean OOD confidence does not depend on prevalence and is the more portable number.
+
+\subsection{Ablation 2: No Score Wins in Every Regime}
+\label{sec:ablation2}
+
+\input{generated/tables/tab2_ablation_scoring.tex}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig3_ood_discrimination_ablation.pdf}
+\caption{\FigCaptionOodAblation}
+\label{fig:ood}
+\end{figure*}
+
+Table~\ref{tab:scoring} and Fig.~\ref{fig:ood} compare the scoring functions. These comparisons use temperature-scaled AUROC and are descriptive, since we did not test differences between scores. On Near-OOD, negative entropy is slightly better than MSP for Arms 1 and 3 and about equal for Arm 2. Negative free energy is clearly worse than MSP for both Qwen classifiers (Arms 2 and 3) and about equal for Arm 1. On Far-OOD the picture changes: free energy gives the highest AUROC for Arms 1 and 3, while entropy is best for Arm 2. A score chosen on far-out-of-scope queries can therefore be the wrong one for queries from known domains.
+
+\subsection{Ablation 3: Matched-Backbone Readouts}
+\label{sec:ablation3}
+
+\input{generated/tables/tab3_stat_tests.tex}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig2_risk_coverage_near_ood.pdf}
+\caption{\FigCaptionRiskCoverage}
+\label{fig:risk}
+\end{figure*}
+
+\input{generated/tables/tab4_latency_vram.tex}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig5_latency_safety_pareto.pdf}
+\caption{\FigCaptionLatencyPareto}
+\label{fig:pareto}
+\end{figure*}
+
+\textbf{Typed readout versus fixed head (Arm 3 vs.\ Arm 2).} After temperature scaling, Arm 3 ranks Near-OOD queries better (Table~\ref{tab:stats}, Fig.~\ref{fig:risk}): AUROC changes by \ResArmThreeVsArmTwoNearAurocCalDelta{} ($p_{\mathrm{Holm}} = \ResArmThreeVsArmTwoNearAurocCalPHolm$) and AURC by \ResArmThreeVsArmTwoNearAurcCalDelta{} ($p_{\mathrm{Holm}} = \ResArmThreeVsArmTwoNearAurcCalPHolm$). On raw scores the AUROC gain is smaller (\ResArmThreeVsArmTwoNearAurocRawDelta{}) and not significant ($p_{\mathrm{Holm}} = \ResArmThreeVsArmTwoNearAurocRawPHolm$). Shift ECE shows no significant difference ($p_{\mathrm{Holm}} = \ResArmThreeVsArmTwoNearShiftEceCalPHolm$).
+
+The result \emph{reverses} on Far-OOD. There Arm 3 is significantly worse than Arm 2 in AUROC (\ResArmThreeVsArmTwoFarAurocCalDelta{}, $p_{\mathrm{Holm}} = \ResArmThreeVsArmTwoFarAurocCalPHolm$). It is also significantly worse than Arm 1 (\ResArmThreeVsArmOneFarAurocCalDelta{}, $p_{\mathrm{Holm}} = \ResArmThreeVsArmOneFarAurocCalPHolm$), and its deficit to Arm 4 is borderline (\ResArmThreeVsArmFourFarAurocCalDelta{}, $p_{\mathrm{Holm}} = \ResArmThreeVsArmFourFarAurocCalPHolm$). With its own confidence score, the typed readout therefore has the lowest Far-OOD AUROC of the four arms. We find no latency difference to report between Arms 2 and 3: their p50 ranges over passes overlap (\ResArmTwoPFiftyMin{}--\ResArmTwoPFiftyMax{} and \ResArmThreePFiftyMin{}--\ResArmThreePFiftyMax{}~ms), and their peak memory is the same (\ResArmThreeVram{}~GiB).
+
+\textbf{Typed readout versus generation (Arm 3 vs.\ Arm 4).} Near-OOD ranking shows no significant difference in AUROC ($p_{\mathrm{Holm}} = \ResArmThreeVsArmFourNearAurocCalPHolm$) or AURC ($p_{\mathrm{Holm}} = \ResArmThreeVsArmFourNearAurcCalPHolm$). Arm 4 has the best point estimates for AUROC (\ResArmFourNearAurocCal{}) and FPR@95TPR (\ResArmFourNearFprCal{} against \ResArmThreeNearFprCal{}), but we did not test the FPR difference. Arm 3 has a significantly lower Shift ECE (\ResArmThreeVsArmFourNearShiftEceCalDelta{}, $p_{\mathrm{Holm}} = \ResArmThreeVsArmFourNearShiftEceCalPHolm$) and needs \ResArmThreePFifty{}~ms against \ResArmFourPFifty{}~ms at the median, a factor of about \DerivedRatio{\ResArmFourPFifty}{\ResArmThreePFifty} on this hardware (Table~\ref{tab:latency}, Fig.~\ref{fig:pareto}). Arm 3 is schema-valid by construction. Arm 4 is valid on \ResArmFourValidIdPct{}\% of ID queries, but only on \ResArmFourValidNearPct{}\% of Near-OOD and \ResArmFourValidFarPct{}\% of Far-OOD queries.
+
+\textbf{Encoder reference (Arm 1).} At the median, ModernBERT is about \DerivedRatio{\ResArmTwoPFifty}{\ResArmOnePFifty} times faster than Arm 2 and \DerivedRatio{\ResArmThreePFifty}{\ResArmOnePFifty} times faster than Arm 3, and it uses about \DerivedRatio{\ResArmThreeVram}{\ResArmOneVram} times less peak memory (\ResArmOneVram{}~GiB). Before scaling it has the lowest Near-OOD Shift ECE, significantly lower than Arm 3 (the difference Arm 3 minus Arm 1 is \ResArmThreeVsArmOneNearShiftEceRawDelta{}, $p_{\mathrm{Holm}} = \ResArmThreeVsArmOneNearShiftEceRawPHolm$). After scaling this advantage is no longer significant ($p_{\mathrm{Holm}} = \ResArmThreeVsArmOneNearShiftEceCalPHolm$). It trails Arm 3 on calibrated Near-OOD AUROC (\ResArmOneNearAurocCal{} against \ResArmThreeNearAurocCal{}, $p_{\mathrm{Holm}} = \ResArmThreeVsArmOneNearAurocCalPHolm$) and AURC (\ResArmOneNearAurcCal{} against \ResArmThreeNearAurcCal{}, $p_{\mathrm{Holm}} = \ResArmThreeVsArmOneNearAurcCalPHolm$).
+
+\subsection{Answers to the Research Questions}
+\label{sec:answers}
+
+\textbf{RQ1.} Calibration is stable under lexical shift and breaks under Near-OOD shift in all four arms. Near-OOD is harder than Far-OOD for every arm by AUROC and FPR@95TPR.
+\textbf{RQ2.} ID temperature scaling reduces Near-OOD overconfidence but does not remove it, and for no arm is one score the best in both OOD regimes.
+\textbf{RQ3.} Ranking remains useful where probabilities fail. With scaled confidence the arms can answer between \fpeval{round(100*\ResArmOneNearCovFiveCal,0)}\% and \fpeval{round(100*\ResArmFourNearCovFiveCal,0)}\% of the mixed Near-OOD pool at 5\% selective risk. This coverage is read from the labelled test pool, so a deployed threshold would first have to be estimated on similar traffic.
+
+% ============================================================================
+\section{Error Analysis and Failure Modes}
+\label{sec:errors}
+
+\input{generated/tables/tab5_error_analysis.tex}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig6_arm4_invalid_taxonomy.pdf}
+\caption{\FigCaptionInvalidTaxonomy}
+\label{fig:taxonomy}
+\end{figure*}
+
+\subsection{Arm 4 Fabricates Labels and Never Abstains}
+\label{sec:fabrication}
+
+We sorted all invalid Arm 4 outputs with fixed string rules (Table~\ref{tab:errors}, Fig.~\ref{fig:taxonomy}). None of the \ResInvalidNearCount{} Near-OOD and \ResInvalidFarCount{} Far-OOD invalid outputs resembles an abstention (\ResInvalidNearAbstentionPct{}\% in both pools). The model was never trained to abstain, so this is not surprising, but it means that the generator does not supply a reject signal in words. On Far-OOD, \ResInvalidFarInventedIntentPct{}\% of the invalid outputs are plausible but invented intent names.
+
+On Near-OOD, \ResInvalidNearHeldOutNameCount{} of the \ResInvalidNearCount{} invalid outputs are the \emph{exact} name of a held-out intent (\ResInvalidNearHeldOutNamePct{}\% as a mean over seeds), and \ResInvalidNearOwnRowCount{} of these match the true intent of the query. This looks like zero-shot generalization, but our data cannot show that it is. CLINC150 is public, so the backbone may have seen its label names during pretraining, and we cannot rule out this exposure.
+
+\subsection{All Arms Map \texorpdfstring{\texttt{no}}{no} to \texorpdfstring{\texttt{yes}}{yes}}
+\label{sec:noyes}
+
+The intent \texttt{no} is held out while \texttt{yes} is supported. All four arms predict \texttt{yes} for most \texttt{no} queries: \ResNoYesSharePctArmOne{}\%, \ResNoYesSharePctArmTwo{}\%, \ResNoYesSharePctArmThree{}\% and \ResNoYesSharePctArmFour{}\% for Arms 1--4. In a dialogue system this error inverts the user's meaning. A third answer intent, \texttt{maybe}, is also held out, so \texttt{yes} is the closest label left in the schema.
+
+The arms differ in how confident they are. Only Arm 2 with seed 42 ranks \texttt{no} queries as \emph{more} certain than ID queries, with an AUROC of \ResNoAurocArmTwoRawSeedA{} before scaling. The other two Arm 2 seeds reach \ResNoAurocArmTwoRawSeedB{} and \ResNoAurocArmTwoRawSeedC{}, so this is an unstable, seed-dependent failure and not a fixed property of the linear head. Arm 1 is weak on all three seeds (\ResNoAurocArmOneRawSeedC{}--\ResNoAurocArmOneRawSeedA{}). With \ResNoIntentRows{} queries per seed, these single-intent values are noisy.
+
+\subsection{The Worst Domain Depends on the Backbone}
+\label{sec:domains}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig4_per_domain_near_ood_heatmap.pdf}
+\caption{\FigCaptionDomainHeatmap}
+\label{fig:domains}
+\end{figure*}
+
+Fig.~\ref{fig:domains} breaks the calibrated Near-OOD FPR@95TPR down by domain. The \texttt{meta} domain, which contains \texttt{no}, is the worst only for Arm 1. For all three Qwen3.5 arms the worst domain is \texttt{home}. The margin is small for Arms 3 and 4, and Annexure~\ref{annex:domains} shows that the order can change with the metric. The \texttt{home} case has a simple reading: each of its held-out intents has a supported sibling about the same object, such as \texttt{todo\_list\_update} and \texttt{todo\_list}. That pair is among the five most confident failures of every arm (Table~\ref{tab:errors}).
+
+% ============================================================================
+\section{Discussion and Threats to Validity}
+\label{sec:discussion}
+
+\subsection{Deployment Guidance}
+\label{sec:guidance}
+
+\textbf{Choose ModernBERT} when latency and memory dominate. It is the fastest and smallest arm, its raw confidence is the best behaved under Near-OOD shift, and its Far-OOD AUROC is not significantly below that of any other arm. Its cost is weaker Near-OOD ranking.
+
+\textbf{Choose the typed single-pass readout} when abstention on in-domain, unsupported requests matters most and the decoder backbone is affordable. It should be used with temperature scaling, because its AUROC gain over the fixed head is significant only after scaling. Its Far-OOD weakness needs a separate check. In our data negative entropy has better point estimates than MSP for this arm in both OOD regimes, which is a candidate for confirmation and not a tested result.
+
+\textbf{Choose autoregressive generation} only when free-form output is needed for another reason. It ranks Near-OOD queries well but is the slowest arm, and its output must be validated before use. Our protocol counts an invalid label as an accepted error. A system that rejects every invalid string would turn part of the schema failures into abstentions at almost no ID cost, so our figures describe Arm 4 \emph{without} such a validator. We did not evaluate that variant.
+
+\textbf{For every arm}, ID calibration is not evidence of safe thresholds. A threshold should be chosen and monitored on traffic that includes unsupported requests from the supported domains.
+
+\subsection{Limitations}
+\label{sec:limitations}
+
+\begin{itemize}
+\item \textbf{Latency.} All timings come from one laptop GPU with the Windows PyTorch fallback (\texttt{\ResHardwareTag{}}). They are not a property of the architectures, and fused kernels could change the gaps between Arm 1 and the Qwen arms. The T4 script is provided so that this can be checked.
+\item \textbf{OOD prevalence.} Shift ECE and AURC depend on the 20\% OOD share of the Near-OOD pool. Real traffic will have another, changing share.
+\item \textbf{One causal backbone.} All readout conclusions rest on Qwen3.5-0.8B with one LoRA configuration. Larger or different decoders may behave differently.
+\item \textbf{Public benchmark.} CLINC150 may be part of the pretraining data of any backbone. This affects the Arm 4 held-out names most directly, but it could influence every arm.
+\item \textbf{One partition.} We use one benchmark in English and one choice of held-out intents. The lexical shift is synthetic, and its manual audit covers \ResAuditRows{} rows with one rating each.
+\item \textbf{Confidence definitions.} The Arm 4 confidence is a sequence probability and its temperature is fitted with a different loss. Part of its calibration gap to Arms 1--3 may come from this definition.
+\item \textbf{Statistics.} Three seeds give a rough estimate of training variance. The Holm correction covers each metric family separately and not the paper as a whole.
+\end{itemize}
+
+% ============================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+Generation-free language models become overconfident when a request falls between their supported intents. In our four arms, temperature scaling repaired calibration on ID and lexically shifted data, yet mean confidence on Near-OOD queries remained at \ResArmTwoNearOodConfCal{} or higher, although every possible answer was wrong. The \emph{order} of the confidences remained useful. With a matched backbone, the typed single-pass readout ranked Near-OOD queries better than a fixed head after scaling and did so without the schema failures and the added latency of generation, but it had the lowest Far-OOD AUROC of the four arms. No arm was best on every criterion. The practical conclusion is to treat ID calibration, Near-OOD ranking and Far-OOD ranking as three separate properties and to test each one before a router is allowed to act on its own confidence. Next steps are kernel-accelerated latency on a T4, further backbones, and an explicit reject option for both readouts.
+
+% ============================================================================
+% References are single-spaced for readability, as in the IEEE template.
+\begingroup
+\singlespacing
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\par
+\endgroup
+
+% ============================================================================
+\clearpage
+\renewcommand{\appendixname}{Annexure}
+\appendices
+\providecommand{\theHsection}{}
+\renewcommand{\theHsection}{annex.\Alph{section}}
+
+% ---------------------------------------------------------------- Annexure A
+\section{Reproducibility and Artifact Checklist}
+\label{annex:repro}
+
+\textbf{Repository.} \url{https://github.com/shabihidk/Generation-Free-Intent-Classifiers-Research}. Model checkpoints are too large for the repository and are not included. The cached predictions of all runs are included, so every metric except latency and memory can be recomputed without a GPU.
+
+\begin{table*}[t]
+\centering
+\caption{Training and Evaluation Settings}
+\label{tab:settings}
+\footnotesize
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lll}
+\toprule
+Setting & Arm 1 & Arms 2--4 \\
+\midrule
+Model & \texttt{answerdotai/ModernBERT-base} & \texttt{Qwen/Qwen3.5-0.8B} \\
+Adaptation & Full fine-tuning & LoRA, $r=16$, $\alpha=32$, dropout 0.05 \\
+Learning rate & $5\times 10^{-5}$ & $2\times 10^{-4}$ \\
+Micro-batch $\times$ accumulation & $16 \times 2$ & $8 \times 4$ \\
+\midrule
+Shared by all arms & \multicolumn{2}{l}{AdamW, weight decay 0.01, cosine schedule, warm-up ratio 0.06, gradient norm 1.0} \\
+ & \multicolumn{2}{l}{5 epochs, effective batch size 32, bf16, checkpoint with the lowest ID validation loss} \\
+Seeds & \multicolumn{2}{l}{Training: 42, 1337, 2026. Data split and bootstrap: 42} \\
+Software & \multicolumn{2}{l}{Python 3.12.11, PyTorch 2.14.1 (CUDA 13.0), Transformers 5.27.1, PEFT 0.22.0} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}
+
+\textbf{Checklist.} Table~\ref{tab:settings} lists the settings. The following items are available in the repository.
+\begin{itemize}
+\item \emph{Protocol:} \texttt{docs/PROTOCOL.md}, fixed before dataset construction.
+\item \emph{Literature matrix:} \texttt{docs/\allowbreak{}literature\_matrix.csv}, which compares all 20 bibliography entries with this study.
+\item \emph{Data:} builders in \texttt{src/data/} and hashes of all splits in \texttt{data/\allowbreak{}dataset\_audit.json}.
+\item \emph{Predictions:} 12 cached runs (four arms, three seeds) in \texttt{results/\allowbreak{}predictions/}.
+\item \emph{Metrics and tests:} \texttt{results/\allowbreak{}master\_metrics.json}, \texttt{results/\allowbreak{}stat\_tests.json}.
+\item \emph{Latency:} \texttt{results/\allowbreak{}latency\_profile.json}, with all passes and the hardware tag.
+\item \emph{Tables, macros and figures:} generated by \texttt{src/viz/} from the files above. No model result in this paper was typed by hand. Typed settings, dataset counts and cited values are compared with their source files by the last check script.
+\item \emph{Checks:} one script per phase, \texttt{scripts/\allowbreak{}gate\_1.py} to \texttt{scripts/\allowbreak{}gate\_6.py}.
+\end{itemize}
+
+\textbf{Main commands.} Each module runs with \texttt{python -m}: \texttt{src.eval.\allowbreak{}run\_phase4\_eval}, \texttt{src.eval.\allowbreak{}stat\_tests}, \texttt{src.eval.\allowbreak{}error\_analysis}, \texttt{src.viz.\allowbreak{}generate\_latex\_assets}, \texttt{src.viz.\allowbreak{}generate\_figures}, \texttt{src.viz.\allowbreak{}generate\_annex\_table}.
+
+\textbf{Departures from the locked protocol.} (i) The Arm 4 token limit was \ResTokenLimitExecuted{} instead of \ResTokenLimitConfig{}, with no effect on outputs. (ii) The T4 latency script uses \ResLatWarmup{} warm-up and \ResLatMeasured{} timed calls to match the local run, not the 30 and 300 in its configuration file, and no T4 result is reported. (iii) The utterance-clustered tests were added in the analysis phase because the seeds share utterances. The unclustered results are kept in \texttt{results/\allowbreak{}stat\_tests.json}.
+
+% ---------------------------------------------------------------- Annexure B
+\section{Extended Per-Domain and Failure-Mode Audit}
+\label{annex:domains}
+
+\input{generated/tables/tab6_annex_per_domain.tex}
+
+\begin{table*}[t]
+\centering
+\caption{Proper Scores and Calibration on Closed-Set Data}
+\label{tab:closed}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llcccccc}
+\toprule
+ & & \multicolumn{3}{c}{ID test} & \multicolumn{3}{c}{Lexical shift} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Arm & Variant & NLL & Brier & Adaptive ECE & NLL & Brier & Adaptive ECE \\
+\midrule
+Arm 1 & raw & \ResArmOneIdNllRaw & \ResArmOneIdBrierRaw & \ResArmOneIdEceRaw & \ResArmOneLexNllRaw & \ResArmOneLexBrierRaw & \ResArmOneLexEceRaw \\
+ & $T^{*}$ & \ResArmOneIdNllCal & \ResArmOneIdBrierCal & \ResArmOneIdEceCal & \ResArmOneLexNllCal & \ResArmOneLexBrierCal & \ResArmOneLexEceCal \\
+Arm 2 & raw & \ResArmTwoIdNllRaw & \ResArmTwoIdBrierRaw & \ResArmTwoIdEceRaw & \ResArmTwoLexNllRaw & \ResArmTwoLexBrierRaw & \ResArmTwoLexEceRaw \\
+ & $T^{*}$ & \ResArmTwoIdNllCal & \ResArmTwoIdBrierCal & \ResArmTwoIdEceCal & \ResArmTwoLexNllCal & \ResArmTwoLexBrierCal & \ResArmTwoLexEceCal \\
+Arm 3 & raw & \ResArmThreeIdNllRaw & \ResArmThreeIdBrierRaw & \ResArmThreeIdEceRaw & \ResArmThreeLexNllRaw & \ResArmThreeLexBrierRaw & \ResArmThreeLexEceRaw \\
+ & $T^{*}$ & \ResArmThreeIdNllCal & \ResArmThreeIdBrierCal & \ResArmThreeIdEceCal & \ResArmThreeLexNllCal & \ResArmThreeLexBrierCal & \ResArmThreeLexEceCal \\
+Arm 4 & raw & -- & -- & \ResArmFourIdEceRaw & -- & -- & \ResArmFourLexEceRaw \\
+ & $T^{*}$ & -- & -- & \ResArmFourIdEceCal & -- & -- & \ResArmFourLexEceCal \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\par\vspace{3pt}\parbox{\linewidth}{\footnotesize 3-seed means, lower is better. Arm 4 has no distribution over the 120 intents, so NLL and Brier are not defined for it.}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Held-Out Intent \texttt{no}: AUROC Against ID Queries per Seed}
+\label{tab:no}
+\footnotesize
+\begin{tabular}{lccccccc}
+\toprule
+ & & \multicolumn{3}{c}{Raw} & \multicolumn{3}{c}{$T^{*}$} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Arm & Predicted \texttt{yes} (\%) & Seed 42 & Seed 1337 & Seed 2026 & Seed 42 & Seed 1337 & Seed 2026 \\
+\midrule
+Arm 1 & \ResNoYesSharePctArmOne & \ResNoAurocArmOneRawSeedA & \ResNoAurocArmOneRawSeedB & \ResNoAurocArmOneRawSeedC & \ResNoAurocArmOneCalSeedA & \ResNoAurocArmOneCalSeedB & \ResNoAurocArmOneCalSeedC \\
+Arm 2 & \ResNoYesSharePctArmTwo & \ResNoAurocArmTwoRawSeedA & \ResNoAurocArmTwoRawSeedB & \ResNoAurocArmTwoRawSeedC & \ResNoAurocArmTwoCalSeedA & \ResNoAurocArmTwoCalSeedB & \ResNoAurocArmTwoCalSeedC \\
+Arm 3 & \ResNoYesSharePctArmThree & \ResNoAurocArmThreeRawSeedA & \ResNoAurocArmThreeRawSeedB & \ResNoAurocArmThreeRawSeedC & \ResNoAurocArmThreeCalSeedA & \ResNoAurocArmThreeCalSeedB & \ResNoAurocArmThreeCalSeedC \\
+Arm 4 & \ResNoYesSharePctArmFour & \ResNoAurocArmFourRawSeedA & \ResNoAurocArmFourRawSeedB & \ResNoAurocArmFourRawSeedC & \ResNoAurocArmFourCalSeedA & \ResNoAurocArmFourCalSeedB & \ResNoAurocArmFourCalSeedC \\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}\parbox{\linewidth}{\footnotesize \ResNoIntentRows{} queries per seed. Values below 0.5 mean that the arm is more confident on \texttt{no} queries than on ID queries. The second column averages over seeds.}
+\end{table*}
+
+\textbf{Domains.} Table~\ref{tab:domains} extends Fig.~\ref{fig:domains} with seed variation and AUROC. By calibrated FPR@95TPR, \texttt{meta} is the worst domain for Arm 1 and \texttt{home} for Arms 2--4. The ranking is not stable in every case. For Arm 4, \texttt{credit\_cards} is nearly as weak as \texttt{home}. For Arm 3, \texttt{banking} has the lowest AUROC, and before temperature scaling \texttt{meta} has the highest FPR@95TPR. Many SDs are larger than the gaps between neighboring domains.
+
+\textbf{Proper scores.} Table~\ref{tab:closed} answers the closed-set part of RQ1. Temperature scaling lowers NLL, Brier score and adaptive ECE for Arms 1--3 on both test sets. Scaled NLL and Brier scores are higher under lexical shift than on ID data, even for Arms 2 and 3, whose scaled ECE is not. This is in line with the small drop in accuracy.
+
+\textbf{The \texttt{no} intent.} Table~\ref{tab:no} lists all seeds. Arm 4 has the highest AUROC in every column and also the lowest share of \texttt{yes} predictions, but that share is still above two thirds.
+
+\textbf{Invalid strings.} The \ResInvalidNearCount{} Near-OOD invalid outputs contain \ResInvalidNearUnique{} distinct strings, and the \ResInvalidFarCount{} Far-OOD ones contain \ResInvalidFarUnique{}. On Far-OOD more than half of the outputs would need their own entry in a synonym list, so mapping invented labels back to the schema by hand is not practical.
+
+% ---------------------------------------------------------------- Annexure C
+\section{AI Tool Usage and Verification Disclosure}
+\label{annex:ai}
+
+\begin{table*}[t]
+\centering
+\caption{AI Assistance by Project Phase}
+\label{tab:ai}
+\footnotesize
+\begin{tabular}{p{0.11\textwidth}p{0.15\textwidth}p{0.37\textwidth}p{0.27\textwidth}}
+\toprule
+Phase (Dec.\ 2026) & Tool & AI assistance & Recorded verification \\
+\midrule
+1 and 1B: setup (19) & Google Antigravity (Gemini agent) & Repository structure, configurations, errata audit, bibliography and literature matrix, protocol text, agent rules and skills, check scripts & Live URL and metadata check of 20 references, GPU and LoRA tests. Reports reviewed and approved by the team \\
+\addlinespace
+2: dataset (19) & Google Antigravity (Gemini agent) & Split builder, duplicate resolution, lexical-shift generator, check script & Count, leakage and distance checks. Manual label audit of \ResAuditRows{} rows entered by the team on 20 December \\
+\addlinespace
+3: training (20) & Google Antigravity (Gemini agent) & Training code for all arms, temperature scaling, execution of 12 runs & Save--reload parity, row counts and memory checks for all runs \\
+\addlinespace
+4: evaluation (20) & Claude Code (Claude Opus 5.5) & Metric library, ablations, significance tests, latency profiler, T4 script. Proposed the clustered tests and the rotated latency passes & Independent recomputation of selected values, comparison with reference implementations. Commits approved by the team \\
+\addlinespace
+5: error analysis (20) & Claude Code (Claude Opus 5.5) & Invalid-output taxonomy, macros, tables, figures, captions and table notes & Every macro traced to a result file, tables and figures regenerated and compared \\
+\addlinespace
+6: manuscript (20) & Claude Code (Claude Opus 5.5) & First draft of this text, the annexures, the per-domain table and the claim check, from an outline and instructions written by the team & Automated check of citations, references, macros and claims. Author review was still open when this table was drafted \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+This annexure fulfils the AI disclosure requirement of Rubric B4. It summarizes \texttt{docs/\allowbreak{}ai\_disclosure\_log.md}, which records the date, tool, scope and verification of each phase and is part of the repository.
+
+\textbf{Scope.} AI assistance was extensive. AI agents wrote most of the code and drafted the text of this paper. The topic and problem statement come from the team's earlier course assignment. The team supplied the specifications for Phases 4 to 6 and decided at each phase gate whether to proceed. Table~\ref{tab:ai} lists the details.
+
+\textbf{Safeguards.} (i) Model results enter the paper only through generated macros and tables. (ii) The link and metadata of every reference were checked against live sources in Phase 1, and no reference was added during writing. This check does not cover how the text describes the cited work, which is part of the author review. (iii) A check script had to pass before each phase could close. These scripts were also written with AI assistance, so they reduce the risk of errors but do not replace human review.
+
+\textbf{Responsibility.} No AI system is an author. Responsibility for the final content rests with the two authors, who must review the manuscript and update the last row of Table~\ref{tab:ai} before submission.
+
+\end{document}

@@ -1,0 +1,25 @@
+{
+ "gate_6_status": "PASS",
+ "words": {
+  "abstract": 220,
+  "main_body": 3765,
+  "annexures": 671
+ },
+ "citations_total": 22,
+ "references_cited": 19,
+ "references_in_bib": 20,
+ "macro_invocations": {
+  "total": 208,
+  "distinct": 170
+ },
+ "tables": {
+  "generated": 6,
+  "in_main_tex": 4
+ },
+ "figures": 6,
+ "latex_compiled": false,
+ "page_count": null,
+ "claims_checked": 28,
+ "typed_numbers_unregistered": 0,
+ "claim_evidence_audit": "PASS"
+}

@@ -41,8 +41,8 @@ Mirrors `.agents/rules/ccp-research-workflow.md`:
 | **Phase 2** | Deterministic `CLINC150-Shift` Builder (120 ID / 30 Near-OOD / 1,000 Far-OOD / 3,600 Lexical-Shift) + Zero-Leakage & Distance Audit | `COMPLETE (Pushed)` | Shabih + AI | `scripts/gate_2.py` (`PASS — EXIT 0`, 2026-12-19) | `49ddf37` |
 | **Phase 3** | Model Training & LoRA Fine-Tuning Across All 4 Arms × 3 Seeds (`42, 1337, 2026`), ID-Val Temperature Scaling (`T*`) & Compressed `.npz` Caching | `COMPLETE (Pushed)` | Shabih + AI | `scripts/gate_3.py` (`PASS — EXIT 0`, 2026-12-20) | `b616458` |
 | **Phase 4** | Calibration, Post-Hoc Temperature Scaling (`T*`), Scoring Ablations (MSP/Entropy/Energy), Selective Risk-Coverage, Significance Tests & Latency Benchmarking | `COMPLETE (Pushed)` | Shabih + AI | `scripts/gate_4.py` (`PASS — EXIT 0`, 2026-12-20) | `6f244ce` |
-| **Phase 5** | Programmatic LaTeX Macro/Table Generation (`paper/generated/`) & Publication-Grade Vector Figures (`results/figures/` -> `paper/figures/`) | `COMPLETE (Pending Human Sign-Off)` | Shabih + AI | `scripts/gate_5.py` (`PASS — EXIT 0`, 2026-12-20) | `Pending approval` |
-| **Phase 6** | IEEE `12pt` Double-Spaced Manuscript (`paper/main.tex` + Annexures + Rubric B4 AI Disclosure Appendix) & Claim–Evidence Audit | `PENDING` | Shared | `scripts/gate_6.py` | `TBD` |
+| **Phase 5** | Programmatic LaTeX Macro/Table Generation (`paper/generated/`) & Publication-Grade Vector Figures (`results/figures/` -> `paper/figures/`) | `COMPLETE (Pushed)` | Shabih + AI | `scripts/gate_5.py` (`PASS — EXIT 0`, 2026-12-20) | `9dd0cc7` |
+| **Phase 6** | IEEE `12pt` Double-Spaced Manuscript (`paper/main.tex` + Annexures A–C incl. Rubric B4 AI Disclosure) & Claim–Evidence Audit | `COMPLETE (Pending Human Sign-Off)` | Shabih + AI | `scripts/gate_6.py` (`PASS — EXIT 0`, 2026-12-20) | `Pending approval` |
 | **Phase 7** | 10–12 Min Defense Presentation (`presentation/`), Q&A Contingency Deck, and Rubric C/D Structured Peer-Review Templates (`peer_review/`) | `PENDING` | Shared | `scripts/gate_7.py` | `TBD` |
 
 ---
@@ -126,6 +126,12 @@ Built deterministically from `clinc_oos` (`plus` / full 150-intent + 1,200 OOS b
   - *Arm 3 vs Arm 2 (calibrated MSP AUROC, clustered DeLong)*: Near-OOD `+0.0110` (`p_holm=0.00029`) but Far-OOD `-0.0095` (`p_holm=2.2e-06`). Report both directions.
   - *Worst domain per arm (calibrated FPR@95TPR)*: arm1_modernbert `meta` (`0.66`), arm2_qwen_head `home` (`0.59`), arm3_qwen_typed `home` (`0.51`), arm4_qwen_ar `home` (`0.41`). `meta` is outlined in Fig. 4 because of the `no` case, not because it is the worst domain for every arm.
 
+- **Phase 6 Verified Manuscript Telemetry (`results/phase6_summary.json`, `results/claim_evidence_audit.json`, `scripts/gate_6.py` PASS — EXIT 0)**:
+  - *Manuscript*: `paper/main.tex`, `220` words in the abstract, `3765` in the main body, `671` in the annexures (floats excluded). `208` macro calls (`170` distinct), `19` of `20` references cited (`localllama2026typed` is not cited), `6` generated tables, `6` figures.
+  - *Compile state*: **`latex_compiled: false`** and no page count. No LaTeX compiler is installed, so all LaTeX checks are static. The first real compile happens on Overleaf (`paper/OVERLEAF_BUILD.md`).
+  - *Claim audit*: `28` claims, each recomputed from the results JSON and matched in the rendered text; `0` unregistered typed numbers. The gate rejected `13` of `13` deliberately corrupted copies.
+  - *New files*: `src/viz/generate_annex_table.py` -> `paper/generated/tables/tab6_annex_per_domain.tex`; `paper/references.bib` is a byte copy of `docs/references.bib` (edit only the `docs/` file, then copy; the gate compares them). `python scripts/gate_6.py --print-text` prints the manuscript as plain text for proofreading.
+
 ---
 
 ## 6. Known Errata & Pitfalls Already Caught
@@ -148,15 +154,22 @@ Full details logged in `docs/errata_log.md`:
 15. **One Single-Intent AUROC Below 0.50 Is Real**: in the per-intent top-5 failure list, one 30-row Near-OOD intent for Arm 2 (seed 42) ranks above ID data. Gate 4 reports it as a finding; all pool-level and domain-level AUROCs are above 0.50.
 16. **Shift ECE Depends on the OOD Share**: every OOD row counts as an error, so Near-OOD Shift ECE is roughly the OOD share of the pool (`20%`) times the mean OOD confidence, plus a small ID term (Arm 4: `0.20 x 0.805 = 0.161` of the measured `0.171`). Compare arms with it, but do not present its size as a universal constant.
 17. **Exact Held-Out Names Are Not Proof of Generalization**: CLINC150 is public, so Arm 4 may have seen the label names in pretraining. State this limitation next to the taxonomy result.
-18. **LaTeX Assets Are Only Statically Checked**: no LaTeX compiler is installed locally. Phase 6 must load `booktabs` and `adjustbox`, `\input` the macro and caption files in the preamble, and do the first real compile.
+18. **LaTeX Is Only Statically Checked**: no LaTeX compiler is installed locally, so neither the Phase 5 assets nor `paper/main.tex` has been compiled yet. Do the first real compile on Overleaf (`paper/OVERLEAF_BUILD.md`).
 19. **Binary Figures in Git**: `.gitattributes` marks `*.pdf` and `*.png` as binary, because `core.autocrlf` could corrupt a PDF that Git mistakes for text.
+
+20. **`40.6%` Is a Seed Mean, Not `187/458`**: the pooled share is `40.8%`. The paper gives the counts and calls `40.6%` a mean over seeds. Do the same on slides.
+21. **Holm Family Changes One Result**: Arm 3 vs Arm 4 on calibrated Far-OOD AUROC (`-0.0062`) has `p_holm=0.029` in the preregistered 3-pair family but `0.059` over 6 pairs. Call it borderline.
+22. **Worst Domain Depends on the Metric and Variant**: `home` is the worst domain for Arms 2–4 only by *calibrated* FPR@95TPR. Raw FPR@95TPR gives `meta` for Arm 3, and calibrated AUROC gives `banking` for Arm 3.
+23. **Shift ECE Identity**: nearly all bins are overconfident, so Shift ECE = `(1 - share) * ID gap + share * mean OOD confidence` to within `0.0005` (3-seed means). Mean OOD confidence is the prevalence-free number to quote.
+24. **Annexure Layout Differs From `PROTOCOL.md` Section 4.1**: the protocol lists Annexures A–D with the full literature matrix and code excerpts. The Phase 6 specification asked for A–C, so the paper points to `docs/literature_matrix.csv` and to the code instead of printing them. Decide whether the rubric needs them in the PDF.
+25. **Methods Without a Primary Citation**: the verified bibliography has no entry for the MSP baseline, AURC/E-AURC, DeLong, McNemar, Holm–Bonferroni or adaptive ECE. The paper names them without a citation. `docs/PROTOCOL.md` credits AURC to Geifman & El-Yaniv (2017); the paper cites that work only for the reject option and the risk–coverage trade-off. New entries must first pass live verification (`scripts/gate_1.py`).
 
 ---
 
 ## 7. Next Action for Teammate / Next Agent Session
 
-1. **Phase 5 Complete — Pending Human Sign-Off**: `scripts/gate_5.py` passed (`EXIT 0`, `results/phase5_summary.json` = `1117` bytes). Wait for human approval before committing and pushing Phase 5.
-2. **Phase 6 (Next Active Phase — Start in a Fresh Session)**: per the MCP Toggle Table, turn `arxiv` and `huggingface` **ON** for citation verification (`context7` only for API checks). Draft `paper/main.tex` (`\documentclass[12pt,conference]{IEEEtran}`, `\doublespacing`, main body + Annexures) using only `\Res...` macros, `\FigCaption...` macros and the generated tables, then pass `scripts/gate_6.py`. Install a LaTeX compiler (or use Overleaf) first. After any change to the results JSON, rerun `src.eval.error_analysis`, `src.viz.generate_latex_assets` and `src.viz.generate_figures` (each with `python -m`), then Gate 5.
+1. **Phase 6 Complete — Pending Human Sign-Off**: `scripts/gate_6.py` passed (`EXIT 0`). Before approval: (a) compile once on Overleaf (`paper/OVERLEAF_BUILD.md`) and record the page count, (b) read the paper in full, (c) update the Phase 6 row of the AI table in Annexure C and the log entry in `docs/ai_disclosure_log.md`. Then commit. Rerun Gate 6 after every edit to `paper/main.tex`.
+2. **Phase 7 (Next Active Phase — Start in a Fresh Session)**: defense slides (`presentation/`), Q&A deck and Rubric C/D peer-review templates (`peer_review/`), then `scripts/gate_7.py`. Per the MCP Toggle Table keep `arxiv` and `huggingface` **OFF**. Reuse `paper/generated/` and `results/figures/`, and keep every caveat listed in `results/claim_evidence_audit.json`.
 3. **Optional before the final latency table**: run the T4 benchmark (`docs/t4_latency_instructions.md`). Until then, every latency claim must carry `local_rtx4050_6gb_windows_pytorch_fallback`.
 
 ---
