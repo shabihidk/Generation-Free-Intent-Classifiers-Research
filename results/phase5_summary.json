@@ -1,0 +1,51 @@
+{
+ "gate_5_status": "PASS",
+ "assets": {
+  "macros": 699,
+  "tables": 5,
+  "caption_macros": 6,
+  "pdf_figures": 6,
+  "png_previews": 6
+ },
+ "figures_pdf_total_kb": 440.6,
+ "macros_traced_to_json": 699,
+ "tab1_values_checked": 104,
+ "latex_compiled": false,
+ "arm4_invalid": {
+  "test_near_ood": {
+   "invalid_pct": 17.0,
+   "n_invalid": 458,
+   "share_of_invalid_pct": {
+    "exact_held_out_near_ood_intent": 40.6,
+    "abstention_like": 0.0,
+    "plausible_invented_intent": 59.4,
+    "other": 0.0
+   },
+   "matches_own_row_intent": 176
+  },
+  "test_far_ood": {
+   "invalid_pct": 47.6,
+   "n_invalid": 1428,
+   "share_of_invalid_pct": {
+    "exact_held_out_near_ood_intent": 0.0,
+    "abstention_like": 0.0,
+    "plausible_invented_intent": 99.8,
+    "other": 0.2
+   },
+   "matches_own_row_intent": 0
+  }
+ },
+ "truncated_outputs": 0,
+ "no_to_yes_pct_by_arm": {
+  "arm1_modernbert": 96.7,
+  "arm2_qwen_head": 94.4,
+  "arm3_qwen_typed": 83.3,
+  "arm4_qwen_ar": 70.0
+ },
+ "arm2_no_auroc_raw_by_seed": {
+  "42": 0.45,
+  "1337": 0.926,
+  "2026": 0.925
+ },
+ "hardware_tag": "local_rtx4050_6gb_windows_pytorch_fallback"
+}

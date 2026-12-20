@@ -41,7 +41,7 @@ Mirrors `.agents/rules/ccp-research-workflow.md`:
 | **Phase 2** | Deterministic `CLINC150-Shift` Builder (120 ID / 30 Near-OOD / 1,000 Far-OOD / 3,600 Lexical-Shift) + Zero-Leakage & Distance Audit | `COMPLETE (Pushed)` | Shabih + AI | `scripts/gate_2.py` (`PASS — EXIT 0`, 2026-12-19) | `49ddf37` |
 | **Phase 3** | Model Training & LoRA Fine-Tuning Across All 4 Arms × 3 Seeds (`42, 1337, 2026`), ID-Val Temperature Scaling (`T*`) & Compressed `.npz` Caching | `COMPLETE (Pushed)` | Shabih + AI | `scripts/gate_3.py` (`PASS — EXIT 0`, 2026-12-20) | `b616458` |
 | **Phase 4** | Calibration, Post-Hoc Temperature Scaling (`T*`), Scoring Ablations (MSP/Entropy/Energy), Selective Risk-Coverage, Significance Tests & Latency Benchmarking | `COMPLETE (Pushed)` | Shabih + AI | `scripts/gate_4.py` (`PASS — EXIT 0`, 2026-12-20) | `6f244ce` |
-| **Phase 5** | Programmatic LaTeX Macro/Table Generation (`paper/generated/`) & Publication-Grade Vector Figures (`results/figures/` -> `paper/figures/`) | `PENDING` | Shared | `scripts/gate_5.py` | `TBD` |
+| **Phase 5** | Programmatic LaTeX Macro/Table Generation (`paper/generated/`) & Publication-Grade Vector Figures (`results/figures/` -> `paper/figures/`) | `COMPLETE (Pending Human Sign-Off)` | Shabih + AI | `scripts/gate_5.py` (`PASS — EXIT 0`, 2026-12-20) | `Pending approval` |
 | **Phase 6** | IEEE `12pt` Double-Spaced Manuscript (`paper/main.tex` + Annexures + Rubric B4 AI Disclosure Appendix) & Claim–Evidence Audit | `PENDING` | Shared | `scripts/gate_6.py` | `TBD` |
 | **Phase 7** | 10–12 Min Defense Presentation (`presentation/`), Q&A Contingency Deck, and Rubric C/D Structured Peer-Review Templates (`peer_review/`) | `PENDING` | Shared | `scripts/gate_7.py` | `TBD` |
 
@@ -119,6 +119,13 @@ Built deterministically from `clinc_oos` (`plus` / full 150-intent + 1,200 OOS b
   - *Latency `hardware_tag`*: **`local_rtx4050_6gb_windows_pytorch_fallback`** (`NVIDIA GeForce RTX 4050 Laptop GPU`, `bf16`, batch 1, 20 warmup / 200 measured, 3 rotated passes, headline = median-p50 pass). No fused kernel was active. Never quote these Qwen3.5 timings without this tag.
   - `scripts/colab_t4_latency_benchmark.py` + `docs/t4_latency_instructions.md` are ready for optional T4 fused-kernel numbers (**not yet run on a T4**; needs the gitignored `checkpoints/*_seed42/` uploaded).
 
+- **Phase 5 Verified Error-Analysis & Paper-Asset Telemetry (`results/phase5_summary.json`, `scripts/gate_5.py` PASS — EXIT 0)**:
+  - *Assets*: `699` macros in `paper/generated/metrics_macros.tex` (prefix `\Res`, each with its JSON source in a trailing comment), `6` caption macros in `paper/generated/figure_captions.tex`, `5` tables, `6` vector PDFs (`440.6 KB`) in `results/figures/` and `paper/figures/`, plus PNG previews. Regeneration is byte-identical.
+  - *Arm 4 invalid outputs*: Near-OOD `17.0%` of queries (`458` over 3 seeds): `40.6%` exact held-out intent names (`176` of `187` match their own query), `59.4%` invented names. Far-OOD `47.6%` (`1428`): `99.8%` invented names. Abstention-like text: `0`. Truncated: `0`.
+  - *Held-out `no` predicted as `yes`*: `96.7% / 94.4% / 83.3% / 70.0%` of rows for Arms 1–4, so this is **not** an Arm 2-only failure. Only Arm 2 seed 42 drops below 0.50 AUROC; Arm 1 is weak on all seeds (raw `0.756 / 0.711 / 0.601`).
+  - *Arm 3 vs Arm 2 (calibrated MSP AUROC, clustered DeLong)*: Near-OOD `+0.0110` (`p_holm=0.00029`) but Far-OOD `-0.0095` (`p_holm=2.2e-06`). Report both directions.
+  - *Worst domain per arm (calibrated FPR@95TPR)*: arm1_modernbert `meta` (`0.66`), arm2_qwen_head `home` (`0.59`), arm3_qwen_typed `home` (`0.51`), arm4_qwen_ar `home` (`0.41`). `meta` is outlined in Fig. 4 because of the `no` case, not because it is the worst domain for every arm.
+
 ---
 
 ## 6. Known Errata & Pitfalls Already Caught
@@ -139,19 +146,18 @@ Full details logged in `docs/errata_log.md`:
 13. **Fused Kernels Bind at Import**: transformers `5.27.1` uses locally installed `fla` / `causal_conv1d` even with `use_kernels=False`. Check `fast_kernels_bound_qwen35` in the latency JSON, not only whether the package is installed.
 14. **Locked YAML vs. Executed Values**: `configs/experiment.yaml` says Arm 4 `max_new_tokens: 12`, but Phases 3–4 ran `16`; the longest generated sequence on any split, including `val_id`, is `8` tokens, so no output was affected. `configs/hw_t4_16gb.yaml` says 30/300 latency iterations, but the T4 runner uses 20/200 to match the local run. Both are recorded in `master_metrics.json["protocol_deviations"]`.
 15. **One Single-Intent AUROC Below 0.50 Is Real**: in the per-intent top-5 failure list, one 30-row Near-OOD intent for Arm 2 (seed 42) ranks above ID data. Gate 4 reports it as a finding; all pool-level and domain-level AUROCs are above 0.50.
+16. **Shift ECE Depends on the OOD Share**: every OOD row counts as an error, so Near-OOD Shift ECE is roughly the OOD share of the pool (`20%`) times the mean OOD confidence, plus a small ID term (Arm 4: `0.20 x 0.805 = 0.161` of the measured `0.171`). Compare arms with it, but do not present its size as a universal constant.
+17. **Exact Held-Out Names Are Not Proof of Generalization**: CLINC150 is public, so Arm 4 may have seen the label names in pretraining. State this limitation next to the taxonomy result.
+18. **LaTeX Assets Are Only Statically Checked**: no LaTeX compiler is installed locally. Phase 6 must load `booktabs` and `adjustbox`, `\input` the macro and caption files in the preamble, and do the first real compile.
+19. **Binary Figures in Git**: `.gitattributes` marks `*.pdf` and `*.png` as binary, because `core.autocrlf` could corrupt a PDF that Git mistakes for text.
 
 ---
 
 ## 7. Next Action for Teammate / Next Agent Session
 
-1. **Phase 4 Complete — Approved & Pushed**: `6f244ce` (Phase 4), `8357207` (`.gitattributes` keeps `results/*.json` at LF; without it the Gate 4 file hashes fail on a fresh Windows clone) and `0f9c29a` (`.gitignore`). The 50-row human lexical audit is done (`49/50` preserved) and embedded in `results/master_metrics.json`.
-2. **Phase 5 (Next Active Phase — Start in a Fresh Session, all MCPs OFF)**: generate `paper/generated/metrics_macros.tex`, `paper/generated/tables/*.tex` and vector figures strictly from `results/master_metrics.json`, `results/stat_tests.json` and `results/latency_profile.json` (no hand-typed numbers), then pass `scripts/gate_5.py`. Use `pooled_clustered` p-values and print the latency `hardware_tag` in every latency table or figure.
-   **Required Phase 5 error analysis** (not started; write the results to a JSON file first, so that tables stay programmatic):
-   - **(a) Arm 4 invalid OOD strings**: classify the `17.0%` Near-OOD and `47.6%` Far-OOD schema-invalid outputs (3-seed means). Suggested classes: exact name of a held-out Near-OOD intent, other plausible invented intent name, abstention-like text (e.g. "out of scope"), other. Truncation is already ruled out: the longest output on any split is `8` tokens against a limit of `16`. Strings are cached as `{split}_generated_text` in `results/predictions/arm4_qwen_ar_seed*.npz` (`src/eval/cache.py` skips that key, so load it directly). No GPU run is needed.
-   - **(b) The Arm 2 intent with AUROC < 0.50**: it is `no` (domain `meta`, `30` rows), mostly predicted as `yes` (`94.4%` of rows over the 3 seeds). Raw AUROC by seed 42 / 1337 / 2026: `0.450 / 0.926 / 0.925`; mean confidence `1.000 / 0.954 / 0.968`. Only seed 42 falls below 0.50, so report it as seed-dependent.
-   - **(c) Top-5 high-confidence Near-OOD failures per arm**: already computed in `master_metrics.json["per_domain_near_ood"]["arms"][<arm>][<raw|cal>]["top5_failure_intents"]`; tabulate and discuss them next to (b).
-   - **(d) `max_new_tokens` note for the paper**: config `12`, executed `16`, longest output `8` tokens, so predictions are unaffected (pitfall 14).
-3. **Optional before Phase 6**: run the T4 benchmark (`docs/t4_latency_instructions.md`). `configs/hw_local_6gb.yaml` defers the final wall-clock table to the T4 when Windows has no fused kernels.
+1. **Phase 5 Complete — Pending Human Sign-Off**: `scripts/gate_5.py` passed (`EXIT 0`, `results/phase5_summary.json` = `1117` bytes). Wait for human approval before committing and pushing Phase 5.
+2. **Phase 6 (Next Active Phase — Start in a Fresh Session)**: per the MCP Toggle Table, turn `arxiv` and `huggingface` **ON** for citation verification (`context7` only for API checks). Draft `paper/main.tex` (`\documentclass[12pt,conference]{IEEEtran}`, `\doublespacing`, main body + Annexures) using only `\Res...` macros, `\FigCaption...` macros and the generated tables, then pass `scripts/gate_6.py`. Install a LaTeX compiler (or use Overleaf) first. After any change to the results JSON, rerun `src.eval.error_analysis`, `src.viz.generate_latex_assets` and `src.viz.generate_figures` (each with `python -m`), then Gate 5.
+3. **Optional before the final latency table**: run the T4 benchmark (`docs/t4_latency_instructions.md`). Until then, every latency claim must carry `local_rtx4050_6gb_windows_pytorch_fallback`.
 
 ---
 

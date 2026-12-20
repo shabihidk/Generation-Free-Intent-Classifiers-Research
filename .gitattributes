@@ -1,2 +1,5 @@
 # Gate 4 hashes these files: keep LF on every OS (core.autocrlf would rewrite them)
 results/*.json text eol=lf
+# Git can mistake a PDF for text and corrupt it on checkout
+*.pdf binary
+*.png binary
