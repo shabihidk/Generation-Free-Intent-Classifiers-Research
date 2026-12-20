@@ -1,0 +1,2 @@
+# Gate 4 hashes these files: keep LF on every OS (core.autocrlf would rewrite them)
+results/*.json text eol=lf
