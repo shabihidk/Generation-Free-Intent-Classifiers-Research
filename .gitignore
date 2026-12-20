@@ -75,3 +75,6 @@ temp/
 .arxiv-cache/
 logs/*
 !logs/.gitkeep
+
+# Local-only Claude Code settings
+.claude/settings.local.json
