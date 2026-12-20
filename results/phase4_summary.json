@@ -1,0 +1,12 @@
+{
+ "gate_4_status": "PASS",
+ "note": "3-seed means; [a, b] = [raw, T*-calibrated]; latency seed 42, batch 1",
+ "hardware_tag": "local_rtx4050_6gb_windows_pytorch_fallback",
+ "recomputed_values_ok": 34,
+ "arms": {
+  "arm1_modernbert": {"id_acc": "0.9682+/-0.0006", "lex_acc": "0.9627+/-0.0042", "id_ece": [0.0117, 0.005], "near_auroc": [0.9226, 0.9241], "near_aurc": [0.0441, 0.044], "near_shift_ece": [0.1563, 0.1371], "far_auroc": [0.9725, 0.9749], "schema_valid_id": 1.0, "p50_p95_ms": [23.1, 43.9], "vram_gib": 0.589},
+  "arm2_qwen_head": {"id_acc": "0.9718+/-0.0008", "lex_acc": "0.9665+/-0.0022", "id_ece": [0.0189, 0.005], "near_auroc": [0.9328, 0.9322], "near_aurc": [0.0413, 0.0419], "near_shift_ece": [0.1797, 0.135], "far_auroc": [0.972, 0.976], "schema_valid_id": 1.0, "p50_p95_ms": [111.1, 171.9], "vram_gib": 1.484},
+  "arm3_qwen_typed": {"id_acc": "0.9707+/-0.0020", "lex_acc": "0.9674+/-0.0008", "id_ece": [0.0169, 0.0061], "near_auroc": [0.9382, 0.9431], "near_aurc": [0.0393, 0.0383], "near_shift_ece": [0.1775, 0.1346], "far_auroc": [0.9593, 0.9666], "schema_valid_id": 1.0, "p50_p95_ms": [115.3, 187.9], "vram_gib": 1.484},
+  "arm4_qwen_ar": {"id_acc": "0.9700+/-0.0049", "lex_acc": "0.9677+/-0.0048", "id_ece": [0.0245, 0.0177], "near_auroc": [0.9446, 0.9446], "near_aurc": [0.0393, 0.0393], "near_shift_ece": [0.1956, 0.1713], "far_auroc": [0.9727, 0.9727], "schema_valid_id": 0.998, "p50_p95_ms": [332.8, 603.6], "vram_gib": 1.507}
+ }
+}
